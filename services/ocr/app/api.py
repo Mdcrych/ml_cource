@@ -221,7 +221,8 @@ def create_app(
                 "mode": r["params"]["mode"], "crop": r["params"]["crop"], "angle": r["params"]["angle"],
             }  # fmt: skip
             values["confirmed"] = "Да" if values["confirmed"] else "Нет"
-            rows.append(dict(zip(CSV_COLUMNS, values.values())))
+            # by name: the dictionary order differs from the column order
+            rows.append({title: values[key] for title, key in zip(CSV_COLUMNS, _CSV_SOURCE_COLUMNS, strict=True)})
         buffer = io.StringIO()
         # ";" is the list separator for Excel with Russian regional settings
         writer = csv.DictWriter(buffer, fieldnames=CSV_COLUMNS, lineterminator="\n", delimiter=";")
