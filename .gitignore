@@ -23,9 +23,11 @@ weights/
 !models/ocr/rot-model/
 !models/ocr/region-yolo/
 !models/ocr/fields-yolo/
+!models/forecast/
 !models/search/
 models/search/*
 !models/search/bi-encoder/
+!models/search/index/
 !models/search/cross-encoder/
 colab_upload/
 # local build artifacts of the search index (reproducible via build-index)

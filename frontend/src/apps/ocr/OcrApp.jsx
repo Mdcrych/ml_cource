@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alert, App, Button, Card, Col, Flex, Input, Row, Select, Space, Tabs, Tag, Typography, Upload } from 'antd'
+import { App, Button, Collapse, Input, Select, Tabs, Upload } from 'antd'
 import Shell from '../../Shell.jsx'
 import AnnotateTab from './AnnotateTab.jsx'
 import { api, errorText, saveBlob } from '../../api.js'
 
 const MODES = [
-  { value: '', label: 'по умолчанию' },
-  { value: 'pipeline', label: 'нейросеть (детекторы + чтение)' },
-  { value: 'lines', label: 'нейросеть (чтение строк)' },
-  { value: 'prepared', label: 'с подготовкой' },
-  { value: 'baseline', label: 'без подготовки' },
+  { value: '', label: 'Автоматически' },
+  { value: 'pipeline', label: 'Детекторы и чтение TrOCR' },
+  { value: 'lines', label: 'Чтение строк TrOCR' },
+  { value: 'prepared', label: 'EasyOCR с подготовкой фото' },
+  { value: 'baseline', label: 'EasyOCR без подготовки' },
 ]
 const ANGLES = [
   { value: '', label: 'авто' },
@@ -56,23 +56,20 @@ function CropImage({ src, crop, onCrop }) {
   }
   return (
     <div
-      style={{ position: 'relative', display: 'inline-block', maxWidth: '100%', touchAction: 'none', userSelect: 'none' }}
+      className="photo"
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
     >
-      <img ref={ref} src={src} alt="Исходное фото" style={{ maxWidth: '100%', display: 'block', borderRadius: 6 }} />
+      <img ref={ref} src={src} alt="Исходное фото" draggable={false} />
       {crop && (
         <div
+          className="photo-crop"
           style={{
-            position: 'absolute',
             left: `${crop[0] * 100}%`,
             top: `${crop[1] * 100}%`,
             width: `${(crop[2] - crop[0]) * 100}%`,
             height: `${(crop[3] - crop[1]) * 100}%`,
-            border: '2px solid #285f8f',
-            background: 'rgba(40,95,143,.12)',
-            pointerEvents: 'none',
           }}
         />
       )}
@@ -95,7 +92,9 @@ function Operator() {
   const [confirmed, setConfirmed] = useState(false)
 
   const [testFiles, setTestFiles] = useState([])
+  const [modes, setModes] = useState(null) // modes the running service can execute
   useEffect(() => {
+    api.get('/health').then(({ data }) => setModes(data.modes)).catch(() => setModes(null))
     api.get('/v1/test-photos').then(({ data }) => setTestFiles(data)).catch(() => setTestFiles([]))
   }, [])
 
@@ -169,6 +168,7 @@ function Operator() {
       return
     }
     setError('')
+    await save(heat, sheet, false) // the service confirms only values it has already stored
     if (await save(heat, sheet, true)) message.success('Проверка подтверждена')
   }
 
@@ -181,138 +181,158 @@ function Operator() {
     }
   }
 
+  const truth = expected(file?.name)
+  const verdict = (label, got, want) => (
+    <tr key={label}>
+      <td>{label}</td>
+      <td className="mono">{got || '—'}</td>
+      <td className="mono">{withoutYear(want) || '—'}</td>
+      <td className={same(got, want) ? 'verdict-ok' : 'verdict-bad'}>{same(got, want) ? 'совпало' : 'не совпало'}</td>
+    </tr>
+  )
+  const picker = (
+    <Upload accept="image/jpeg,image/png" maxCount={1} showUploadList={false} beforeUpload={choose}>
+      <Button type={file ? 'default' : 'primary'} size={file ? 'middle' : 'large'}>{file ? 'Другое фото' : 'Выбрать фото'}</Button>
+    </Upload>
+  )
+  const samples = testFiles.length > 0 && (
+    <div className="field">
+      <label htmlFor="sample">Фото из тестового набора ({testFiles.length})</label>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <Select id="sample" showSearch style={{ flex: 1, minWidth: 0 }} placeholder="Найти по номеру плавки" value={null} onChange={loadTest}
+          options={testFiles.map((f) => ({ value: f, label: f.replace(/\.[^.]+$/, '') }))} />
+        <Button onClick={randomTest}>Случайное</Button>
+      </div>
+    </div>
+  )
+
   return (
-    <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-      <Card variant="borderless">
-        <Flex gap={12} wrap align="end">
-          <Upload accept="image/jpeg,image/png" maxCount={1} showUploadList={false} beforeUpload={choose}>
-            <Button>{file ? file.name : 'Выбрать фото (JPG/PNG, до 20 МБ)'}</Button>
-          </Upload>
-          {testFiles.length > 0 && (
-            <Space direction="vertical" size={4}>
-              <Typography.Text type="secondary">Фото из теста ({testFiles.length})</Typography.Text>
-              <Space.Compact>
-                <Select
-                  showSearch
-                  style={{ width: 260 }}
-                  placeholder="выбрать из теста"
-                  value={null}
-                  onChange={loadTest}
-                  options={testFiles.map((f) => ({ value: f, label: f.replace(/\.[^.]+$/, '') }))}
-                />
-                <Button onClick={randomTest}>Случайное</Button>
-              </Space.Compact>
-            </Space>
-          )}
-          <Space direction="vertical" size={4}>
-            <Typography.Text type="secondary">Режим</Typography.Text>
-            <Select style={{ width: 230 }} value={mode} onChange={setMode} options={MODES} />
-          </Space>
-          <Space direction="vertical" size={4}>
-            <Typography.Text type="secondary">Угол поворота</Typography.Text>
-            <Select style={{ width: 110 }} value={angle} onChange={setAngle} options={ANGLES} />
-          </Space>
-          <Button onClick={() => setCrop(null)} disabled={!crop}>
-            Сбросить область
-          </Button>
-          <Button type="primary" loading={loading} disabled={!file} onClick={recognize}>
-            Распознать
-          </Button>
-        </Flex>
-        <Typography.Text type="secondary">Область маркировки можно выделить мышью на исходном фото (необязательно).</Typography.Text>
-      </Card>
-      {error && <Alert type="error" showIcon message={error} />}
-      {rec?.message && <Alert type="warning" showIcon message={rec.message} />}
-      {preview && (
-        <Row gutter={[14, 14]}>
-          <Col xs={24} md={12}>
-            <Card size="small" title="Исходное фото">
-              <CropImage src={preview} crop={crop} onCrop={setCrop} />
-            </Card>
-          </Col>
-          <Col xs={24} md={12}>
-            <Card size="small" title="Подготовленное изображение">
-              {rec ? (
-                <>
-                  <img src={rec.prepared_image} alt="Подготовленное изображение" style={{ maxWidth: '100%', borderRadius: 6 }} />
-                  <div>
-                    <Typography.Text type="secondary">
-                      режим: {rec.params.mode} · ориентация: {rec.orientation_used} · {rec.seconds} с
-                      {rec.preparation_log.length > 0 && ` · ${rec.preparation_log.join('; ')}`}
-                    </Typography.Text>
-                  </div>
-                </>
-              ) : (
-                <Typography.Text type="secondary">Появится после распознавания</Typography.Text>
-              )}
-            </Card>
-          </Col>
-        </Row>
-      )}
-      {rec && (
-        <Card size="small" title="Результат">
-          <Flex gap={12} wrap align="end">
-            <Space direction="vertical" size={4}>
-              <Typography.Text type="secondary">Номер плавки</Typography.Text>
-              <Input value={heat} onChange={edit(setHeat, 'heat')} placeholder="не распознано" style={{ width: 240, fontFamily: 'monospace' }} size="large" />
-            </Space>
-            <Space direction="vertical" size={4}>
-              <Typography.Text type="secondary">Номер листа</Typography.Text>
-              <Input value={sheet} onChange={edit(setSheet, 'sheet')} placeholder="не распознано" style={{ width: 240, fontFamily: 'monospace' }} size="large" />
-            </Space>
-            <Button type="primary" size="large" onClick={confirm}>
-              Подтвердить проверку
-            </Button>
-            <Button size="large" onClick={csv}>
-              Скачать CSV
-            </Button>
-            {confirmed && <Tag color="success">Проверка подтверждена</Tag>}
-          </Flex>
-          <Typography.Paragraph type="secondary" style={{ marginTop: 12 }}>
-            Автоматический ответ: плавка — {rec.heat_display}; лист — {rec.sheet_display} (правило: {rec.rule})
-          </Typography.Paragraph>
-          {(() => {
-            const truth = expected(file?.name)
-            if (!truth) return null
-            const row = (label, got, want) => (
-              <tr key={label}>
-                <td>{label}</td>
-                <td style={{ fontFamily: 'monospace' }}>{got || 'не распознано'}</td>
-                <td style={{ fontFamily: 'monospace' }}>{withoutYear(want) || '—'}</td>
-                <td>{same(got, want) ? <Tag color="success">совпало</Tag> : <Tag color="error">не совпало</Tag>}</td>
-              </tr>
-            )
-            return (
-              <div style={{ marginBottom: 12 }}>
-                <Typography.Text strong>Ответ модели и эталон из имени файла</Typography.Text>
-                <Typography.Text type="secondary" style={{ display: 'block', fontSize: 12 }}>год плавки не сравнивается</Typography.Text>
-                <table className="compare" style={{ marginTop: 6, borderSpacing: '18px 4px' }}>
-                  <thead>
-                    <tr><th></th><th align="left">модель</th><th align="left">эталон</th><th></th></tr>
-                  </thead>
-                  <tbody>
-                    {row('Плавка', rec.auto_heat, truth.heat)}
-                    {row('Лист', rec.auto_sheet, truth.sheet)}
-                  </tbody>
-                </table>
+    <div className="stack">
+      {error && <div className="notice error" role="alert">{error}</div>}
+      <div className="ocr-grid">
+        <div className="panel">
+          {!preview ? (
+            <div className="stack">
+              <div>
+                <h2>Загрузите фото маркировки</h2>
+                <ol className="steps">
+                  <li>Выберите снимок JPG или PNG размером до 20 МБ.</li>
+                  <li>Нажмите «Распознать». Ответ обычно готов за несколько секунд.</li>
+                  <li>Сверьте номера с фото, исправьте ошибки и подтвердите.</li>
+                </ol>
               </div>
-            )
-          })()}
-          <Typography.Text strong>Распознанные строки</Typography.Text>
-          <pre className="lines">
-            {rec.lines.map((l) => `${l.text}   (${l.confidence})`).join('\n') || '— текст не найден —'}
-          </pre>
-        </Card>
-      )}
-    </Space>
+              {picker}
+              {samples}
+            </div>
+          ) : (
+            <>
+              <div className="panel-head">
+                <h2 style={{ overflowWrap: 'anywhere' }}>{file.name}</h2>
+                {picker}
+              </div>
+              <CropImage src={preview} crop={crop} onCrop={setCrop} />
+              <div className="panel-head" style={{ margin: '10px 0 0' }}>
+                <p className="muted">Если номер не найден, обведите маркировку мышью и распознайте ещё раз.</p>
+                {crop && <Button size="small" onClick={() => setCrop(null)}>Убрать область</Button>}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="stack">
+          <div className="panel stack">
+            <Button type="primary" size="large" block loading={loading} disabled={!file} onClick={recognize}>
+              {loading ? 'Распознаю' : rec ? 'Распознать ещё раз' : 'Распознать'}
+            </Button>
+            <Collapse
+              ghost
+              size="small"
+              items={[{
+                key: 'more',
+                label: 'Дополнительные настройки',
+                children: (
+                  <div className="answer">
+                    <div className="field">
+                      <label htmlFor="mode">Способ чтения</label>
+                      <Select id="mode" value={mode} onChange={setMode} options={MODES.filter((m) => !m.value || !modes || modes.includes(m.value))} />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="angle">Угол поворота</label>
+                      <Select id="angle" value={angle} onChange={setAngle} options={ANGLES} />
+                    </div>
+                  </div>
+                ),
+              }]}
+            />
+            {preview && samples}
+          </div>
+
+          {rec && (
+            <div className="panel stack">
+              {rec.message && <div className="notice warn">{rec.message}</div>}
+              <div className="answer">
+                <div className="field">
+                  <label htmlFor="heat">Номер плавки</label>
+                  <Input id="heat" value={heat} onChange={edit(setHeat, 'heat')} placeholder="не распознано" size="large" />
+                </div>
+                <div className="field">
+                  <label htmlFor="sheet">Номер листа</label>
+                  <Input id="sheet" value={sheet} onChange={edit(setSheet, 'sheet')} placeholder="не распознано" size="large" />
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+                <Button type="primary" onClick={confirm} disabled={confirmed}>{confirmed ? 'Подтверждено' : 'Подтвердить номера'}</Button>
+                <Button onClick={csv}>Скачать CSV</Button>
+              </div>
+              <div>
+                <img className="prepared" src={rec.prepared_image} alt="Маркировка после поворота и обрезки" />
+                <p className="muted" style={{ marginTop: 6 }}>Область, которую прочитала модель. Время обработки: {String(rec.seconds).replace('.', ',')} с.</p>
+              </div>
+              {truth && (
+                <div>
+                  <h2>Сверка с именем файла</h2>
+                  <table className="data">
+                    <thead><tr><th>Поле</th><th>Модель</th><th>Имя файла</th><th>Итог</th></tr></thead>
+                    <tbody>
+                      {verdict('Плавка', rec.auto_heat, truth.heat)}
+                      {verdict('Лист', rec.auto_sheet, truth.sheet)}
+                    </tbody>
+                  </table>
+                  <p className="muted" style={{ marginTop: 6 }}>Год плавки не сравнивается. Имя файла в распознавании не участвует.</p>
+                </div>
+              )}
+              <Collapse
+                ghost
+                size="small"
+                items={[{
+                  key: 'raw',
+                  label: 'Подробности распознавания',
+                  children: (
+                    <>
+                      <pre className="lines">
+                        {rec.lines.map((l) => `${l.text}   (${l.confidence})`).join('\n') || 'текст не найден'}
+                      </pre>
+                      <p className="muted" style={{ marginTop: 8 }}>
+                        Режим {rec.params.mode}, ориентация {rec.orientation_used}, правило {rec.rule}
+                        {rec.preparation_log.length > 0 && `. ${rec.preparation_log.join('; ')}`}
+                      </p>
+                    </>
+                  ),
+                }]}
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
   )
 }
 
 export default function OcrApp() {
   return (
     <Shell
-      title="Считывание маркировки"
-      subtitle="Загрузите фото. Номера плавки и листа заполняются предварительно — сверьте их с изображением, при необходимости исправьте и подтвердите. Автоматическая регистрация без проверки оператором не предусмотрена."
+      title="Считывание маркировки проката"
+      subtitle="Сервис читает номер плавки и номер листа с фотографии. Оператор сверяет ответ с фото и подтверждает его."
     >
       <Tabs
         defaultActiveKey={window.location.hash.startsWith('#annotate') ? 'annotate' : 'operator'}

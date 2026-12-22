@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Alert, App, Button, Card, Empty, Flex, Input, Progress, Radio, Space, Tag, Tooltip, Typography } from 'antd'
+import { Fragment, useEffect, useState } from 'react'
+import { App, Button, Input, Radio } from 'antd'
 import Shell from '../../Shell.jsx'
 import { api, errorText, saveBlob } from '../../api.js'
 
@@ -19,44 +19,35 @@ function missingMatches(result) {
   return out
 }
 
+/** True when no candidate matches every size and grade given in the query at once. */
+function noExact(result) {
+  if (!result?.candidates?.length) return false
+  const given = ['diameter', 'wall', 'steel'].filter((f) => result.query_specs?.[f] && result.query_specs[f] !== UNKNOWN)
+  if (!given.length) return false
+  return !result.candidates.some((c) => given.every((f) => c.comparison?.find((r) => r.field === f)?.status === 'match'))
+}
+
 /** Status of one characteristic as the user should read it. */
 function statusOf(row) {
   const q = row.query === UNKNOWN
   const c = row.candidate === UNKNOWN
-  if (q && c)
-    return {
-      kind: 'none',
-      tag: <Tag>не указано в обоих</Tag>,
-      hint: 'Ни в запросе, ни в позиции справочника значение не указано — расхождения нет.',
-    }
-  if (q || c)
-    return {
-      kind: 'unknown',
-      tag: <Tag color="warning">не определено</Tag>,
-      hint: `Значение указано только ${q ? 'в позиции справочника' : 'в запросе'} — проверьте вручную.`,
-    }
-  if (row.status === 'match') return { kind: 'match', tag: <Tag color="success">совпадает</Tag> }
-  return { kind: 'differ', tag: <Tag color="error">различается</Tag> }
+  if (q && c) return { kind: 'none', note: 'не указано ни там, ни там' }
+  if (q) return { kind: 'unknown', note: 'в запросе не указано' }
+  if (c) return { kind: 'unknown', note: `в запросе ${row.query}, проверьте` }
+  if (row.status === 'match') return { kind: 'match', note: 'совпадает' }
+  return { kind: 'differ', note: `в запросе ${row.query}` }
 }
 
 function Specs({ rows }) {
   return (
     <div className="specs">
-      <div className="spec-row head">
-        <span>Характеристика</span>
-        <span>Запрос</span>
-        <span>Кандидат</span>
-        <span />
-      </div>
       {rows.map((row) => {
         const s = statusOf(row)
-        const dash = (v) => (v === UNKNOWN ? <Typography.Text type="secondary">—</Typography.Text> : <b>{v}</b>)
         return (
-          <div key={row.field} className={`spec-row ${s.kind}`}>
-            <span className="spec-label">{row.label}</span>
-            <span>{dash(row.query)}</span>
-            <span>{dash(row.candidate)}</span>
-            <span>{s.hint ? <Tooltip title={s.hint}>{s.tag}</Tooltip> : s.tag}</span>
+          <div key={row.field} className={`spec ${s.kind}`}>
+            <div className="spec-label">{row.label}</div>
+            <div className="spec-value">{row.candidate === UNKNOWN ? '—' : row.candidate}</div>
+            <div className="spec-note">{s.note}</div>
           </div>
         )
       })}
@@ -64,25 +55,42 @@ function Specs({ rows }) {
   )
 }
 
-function Candidate({ c, index, selected }) {
+function Candidate({ c, selected, onPick }) {
   return (
-    <Card size="small" className={`cand ${selected ? 'selected' : ''}`} variant="outlined">
-      <div className="cand-head">
-        <Radio value={c.id} />
-        <span className="rank">{index + 1}</span>
-        <div className="cand-name">
-          {c.name}
-          <div className="cand-src">
-            {c.id} · {c.sources.slice(0, 2).map((s) => `${s.file} → ${s.sheet}, строка ${s.row}`).join('; ')}
-            {c.sources.length > 2 && ` и ещё ${c.sources.length - 2}`}
+    <div className={`cand ${selected ? 'selected' : ''}`} onClick={onPick}>
+      <Radio value={c.id} aria-label={`Выбрать: ${c.name}`} />
+      <div>
+        <div className="cand-top">
+          <div className="cand-name">{c.name}</div>
+          <div className="cand-score" title="Согласие источников поиска от 0 до 100. Это не вероятность совместимости.">
+            <b>{Math.round(c.score)}</b>
+            сходство
           </div>
         </div>
-        <Tooltip title="Консенсус источников поиска (RRF): 100 — кандидат в первых строках у всех источников ранжирования.">
-          <Progress type="circle" size={52} percent={Math.round(c.score)} strokeColor="#285f8f" format={(p) => p} />
-        </Tooltip>
+        <Specs rows={c.comparison} />
+        <div className="cand-src">
+          {c.id}. Источник: {c.sources.slice(0, 2).map((s) => `${s.file}, лист «${s.sheet}», строка ${s.row}`).join('; ')}
+          {c.sources.length > 2 && ` и ещё ${c.sources.length - 2}`}
+        </div>
       </div>
-      <Specs rows={c.comparison} />
-    </Card>
+    </div>
+  )
+}
+
+/** Characteristics the service extracted from the query: a wrong one is visible before the choice. */
+function Understood({ rows }) {
+  return (
+    <div className="panel">
+      <h2 style={{ marginBottom: 10 }}>Что найдено в запросе</h2>
+      <dl className="understood">
+        {rows.map((row) => (
+          <Fragment key={row.field}>
+            <dt>{row.label}</dt>
+            <dd className={row.query === UNKNOWN ? 'empty' : ''}>{row.query === UNKNOWN ? 'не указано' : row.query}</dd>
+          </Fragment>
+        ))}
+      </dl>
+    </div>
   )
 }
 
@@ -144,82 +152,102 @@ function Search() {
     }
   }
 
+  const found = result?.candidates?.length > 0
+  const missing = missingMatches(result)
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card variant="borderless">
-        <Input.TextArea
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          maxLength={2000}
-          showCount
-          autoSize={{ minRows: 3, maxRows: 8 }}
-          placeholder="Опишите нужную позицию, например: труба бесшовная 219х8 К52"
-          onPressEnter={(e) => (e.ctrlKey || e.metaKey) && search()}
-        />
-        <Flex gap={8} wrap align="center" style={{ marginTop: 12 }}>
-          <Button type="primary" size="large" loading={loading} onClick={() => search()}>
+    <div className="search-grid">
+      <div className="stack search-side">
+        <div className="panel stack">
+          <div className="field">
+            <label htmlFor="query">Описание нужной позиции</label>
+            <Input.TextArea
+              id="query"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              maxLength={2000}
+              autoSize={{ minRows: 4, maxRows: 10 }}
+              placeholder="Например: труба бесшовная 219х8 К52"
+              onPressEnter={(e) => (e.ctrlKey || e.metaKey) && search()}
+            />
+          </div>
+          <Button type="primary" size="large" block loading={loading} onClick={() => search()}>
             Найти замены
           </Button>
-          <Typography.Text type="secondary">Примеры:</Typography.Text>
-          {EXAMPLES.map((text) => (
-            <Tag
-              key={text}
-              style={{ cursor: 'pointer', marginInlineEnd: 0 }}
-              onClick={() => {
-                setQuery(text)
-                search(text)
-              }}
-            >
-              {text}
-            </Tag>
-          ))}
-        </Flex>
-      </Card>
+          <div>
+            <p className="muted" style={{ marginBottom: 6 }}>Примеры запросов</p>
+            {EXAMPLES.map((text) => (
+              <button
+                type="button"
+                key={text}
+                className="example"
+                onClick={() => {
+                  setQuery(text)
+                  search(text)
+                }}
+              >
+                {text}
+              </button>
+            ))}
+          </div>
+        </div>
+        {found && <Understood rows={result.candidates[0].comparison} />}
+      </div>
 
-      {error && <Alert type="error" showIcon message={error} />}
-
-      {result && (
-        <>
-          <ul className="spec-legend">
-            <li>«Не определено» — значение не указано в одном из текстов.</li>
-            <li>«Не указано в обоих» — расхождения нет.</li>
-            <li>Различие параметров не запрещает историческую замену — решает менеджер.</li>
-          </ul>
-          {missingMatches(result).length > 0 && (
-            <Alert
-              type="info"
-              showIcon
-              message={`В справочнике нет позиций ${missingMatches(result).join(' и ')} — точного совпадения нет.`}
-              description="Показаны ближайшие кандидаты: совпадение марки исторически важнее совпадения размера (в 95% неточных замен марку сохраняли, размер отходил)."
-            />
-          )}
-          {result.message && <Empty description={result.message} />}
-          <Radio.Group value={pick} onChange={(e) => setPick(e.target.value)} style={{ width: '100%' }}>
-            <Space direction="vertical" size={12} style={{ width: '100%' }}>
-              {result.candidates.map((c, i) => (
-                <Candidate key={c.id} c={c} index={i} selected={pick === c.id} />
-              ))}
-              <Card size="small" className={`cand ${pick === NONE ? 'selected' : ''}`}>
-                <Radio value={NONE}>Нет подходящего кандидата</Radio>
-              </Card>
-            </Space>
-          </Radio.Group>
-          <Flex justify="end">
-            <Button type="primary" size="large" disabled={!pick} onClick={exportCsv}>
-              Сохранить решение и скачать CSV
-            </Button>
-          </Flex>
-        </>
-      )}
-    </Space>
+      <div className="stack">
+        {error && <div className="notice error" role="alert">{error}</div>}
+        {!result && !error && (
+          <div className="panel">
+            <h2>Как подобрать замену</h2>
+            <ol className="steps">
+              <li>Введите описание из заявки клиента. Лучше всего помогают размер и марка стали.</li>
+              <li>Сравните до пяти позиций, которые предлагались раньше. Расхождения выделены цветом.</li>
+              <li>Отметьте подходящую позицию или вариант «Нет подходящей» и скачайте решение в CSV.</li>
+            </ol>
+          </div>
+        )}
+        {result && (
+          <>
+            {(missing.length > 0 || noExact(result)) && (
+              <div className="notice warn">
+                <b>Точного совпадения нет.</b>{' '}
+                {missing.length > 0
+                  ? `Среди найденных позиций нет ни одной ${missing.join(' и ')}.`
+                  : 'Ни у одной позиции не совпали сразу диаметр, стенка и марка.'}{' '}
+                Показаны ближайшие.
+              </div>
+            )}
+            {result.message && <div className="notice">{result.message}</div>}
+            <Radio.Group value={pick} onChange={(e) => setPick(e.target.value)} style={{ width: '100%' }}>
+              <div className="stack" style={{ gap: 12 }}>
+                {result.candidates.map((c) => (
+                  <Candidate key={c.id} c={c} selected={pick === c.id} onPick={() => setPick(c.id)} />
+                ))}
+                <div className={`cand ${pick === NONE ? 'selected' : ''}`} onClick={() => setPick(NONE)}>
+                  <Radio value={NONE} aria-label="Нет подходящей позиции" />
+                  <div className="cand-name">Нет подходящей позиции</div>
+                </div>
+              </div>
+            </Radio.Group>
+            <div className="decision">
+              <span className="muted">
+                {pick ? 'Выбор сделан. Сохраните решение.' : 'Отметьте позицию, чтобы сохранить решение.'}
+              </span>
+              <Button type="primary" disabled={!pick} onClick={exportCsv}>
+                Сохранить и скачать CSV
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
   )
 }
 
 export default function SearchApp() {
   return (
     <Shell
-      title="Поиск номенклатуры"
-      subtitle="До пяти ранее предложенных замен по описанию потребности. Решение о допустимости замены принимает менеджер."
+      title="Подбор замены по номенклатуре"
+      subtitle="Сервис находит до пяти позиций, которые раньше предлагались на похожие запросы. Решение о допустимости замены принимает менеджер."
     >
       <Search />
     </Shell>

@@ -1,18 +1,72 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Alert, Button, Card, Checkbox, Col, DatePicker, Descriptions, Flex, Row, Segmented, Space, Statistic, Table, Typography } from 'antd'
+import { Button, Checkbox, DatePicker, Segmented } from 'antd'
 import dayjs from 'dayjs'
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import Shell from '../../Shell.jsx'
 import { api, errorText, saveBlob } from '../../api.js'
 
 const hhmm = (iso) => iso.slice(11, 16)
-const fmt = (v) => (v == null ? '—' : Number(v).toFixed(2))
-const COLORS = { in: '#285f8f', out: '#8a5a2b' }
+const fmt = (v, digits = 2) => (v == null ? '—' : Number(v).toFixed(digits).replace('.', ','))
+const human = (iso) => dayjs(iso).format('D MMMM YYYY')
+const SERIES = [
+  { key: 'P_in', title: 'Давление на входе', color: '#0e6655' },
+  { key: 'P_out', title: 'Давление на выходе', color: '#9a4a12' },
+]
+const GREY = '#7d8783'
 
 function mape(rows, key, factKey) {
   const pts = rows.filter((r) => r[factKey] > 0 && r[key] != null)
   if (!pts.length) return null
   return (100 * pts.reduce((s, r) => s + Math.abs(r[factKey] - r[key]) / r[factKey], 0)) / pts.length
+}
+const pairMean = (a, b) => (a == null || b == null ? a ?? b : (a + b) / 2)
+const average = (rows, key) => rows.reduce((s, r) => s + r[key], 0) / rows.length
+
+/** One pressure on its own scale: inlet and outlet differ by several units and would flatten each other. */
+function PressureChart({ rows, series, showFact, showBaseline, onHover }) {
+  const { key, title, color } = series
+  const ticks = useMemo(() => {
+    const keys = [key, showFact && `fact_${key}`, showBaseline && `baseline_${key}`].filter(Boolean)
+    const values = rows.flatMap((r) => keys.map((k) => r[k]).filter((v) => v != null))
+    const lo = Math.min(...values)
+    const hi = Math.max(...values)
+    const pad = Math.max(0.6, 0.25 * (hi - lo))
+    // round steps, so that every grid line has an exact label
+    const step = [0.5, 1, 2, 5, 10].find((v) => (hi - lo + 2 * pad) / v <= 6) ?? 20
+    const first = Math.floor((lo - pad) / step)
+    const last = Math.ceil((hi + pad) / step)
+    return Array.from({ length: last - first + 1 }, (_, i) => (first + i) * step)
+  }, [rows, key, showFact, showBaseline])
+  const tick = { fontSize: 13, fill: '#5b6561' }
+  return (
+    <div>
+      <h2 style={{ marginBottom: 8 }}>{title}</h2>
+      <div className="chart" role="img" aria-label={`${title}: прогноз на сутки, значения продублированы в таблице`}>
+        <ResponsiveContainer>
+          <LineChart data={rows} syncId="day" margin={{ top: 6, right: 24, bottom: 0, left: 0 }}
+            onMouseMove={(e) => onHover(e?.activeLabel ?? null)} onMouseLeave={() => onHover(null)}>
+            <CartesianGrid stroke="#e8ebe5" vertical={false} />
+            <XAxis dataKey="t" tick={tick} tickLine={false} axisLine={{ stroke: '#c9cec7' }} />
+            <YAxis domain={[ticks[0], ticks[ticks.length - 1]]} ticks={ticks} interval={0} tickFormatter={(v) => fmt(v, 1)} tick={tick} tickLine={false} axisLine={false} width={46} />
+            <Tooltip formatter={(v) => fmt(v)} isAnimationActive={false}
+              contentStyle={{ borderRadius: 6, border: '1px solid #c9cec7', fontSize: 14 }} />
+            {showBaseline && <Line isAnimationActive={false} name="Как вчера" dataKey={`baseline_${key}`} stroke={GREY} strokeDasharray="2 4" strokeWidth={2} dot={false} />}
+            {showFact && <Line isAnimationActive={false} name="Факт" dataKey={`fact_${key}`} stroke="#1b2321" strokeDasharray="7 4" strokeWidth={1.8} dot={false} connectNulls />}
+            <Line isAnimationActive={false} name="Прогноз" dataKey={key} stroke={color} strokeWidth={2.6} dot={{ r: 3, fill: color }} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  )
+}
+
+function Figure({ label, value, suffix = '' }) {
+  return (
+    <div className="figure">
+      <span>{label}</span>
+      <b>{fmt(value)}{value == null ? '' : suffix}</b>
+    </div>
+  )
 }
 
 function Forecast() {
@@ -23,8 +77,10 @@ function Forecast() {
   const [error, setError] = useState('')
   const [data, setData] = useState(null)
   const [quality, setQuality] = useState(null)
-  const [show, setShow] = useState(['fact', 'baseline'])
+  const [show, setShow] = useState(['fact'])
   const [autoRun, setAutoRun] = useState(false)
+  const [hover, setHover] = useState(null)
+  const toggle = (name, on) => setShow((old) => (on ? [...old, name] : old.filter((v) => v !== name)))
 
   useEffect(() => {
     api.get('/v1/quality').then(({ data }) => setQuality(data)).catch(() => setQuality(null))
@@ -42,14 +98,13 @@ function Forecast() {
   }, [])
 
   const range = useMemo(() => stations.find((s) => s.station === station), [stations, station])
-  const params = { station, date: date?.format('YYYY-MM-DD') }
 
-  const run = async (nextDate = date) => {
+  const run = async (nextStation = station, nextDate = date) => {
     setError('')
     setLoading(true)
     try {
       const { data: result } = await api.get('/v1/forecast', {
-        params: { station, date: nextDate.format('YYYY-MM-DD') },
+        params: { station: nextStation, date: nextDate.format('YYYY-MM-DD') },
       })
       setData(result)
     } catch (e) {
@@ -69,16 +124,22 @@ function Forecast() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoRun, station])
 
-  const shift = (days) => {
-    const next = date.add(days, 'day')
+  // once a forecast is on screen, it always follows the selected station and day
+  const changeStation = (next) => {
+    setStation(next)
+    if (data) run(next, date)
+  }
+  const changeDate = (next) => {
+    if (!next) return
     setDate(next)
-    run(next)
+    if (data) run(station, next)
   }
 
   const csv = async () => {
     try {
+      const params = { station: data.station, date: data.target_date }
       const { data: blob } = await api.get('/v1/forecast.csv', { params, responseType: 'blob' })
-      saveBlob(blob, `forecast_${station}_${params.date}.csv`)
+      saveBlob(blob, `forecast_${data.station}_${data.target_date}.csv`)
     } catch (e) {
       setError(await errorText(e))
     }
@@ -91,187 +152,117 @@ function Forecast() {
         t: hhmm(r.time),
         fact_P_in: data.actuals[i].P_in,
         fact_P_out: data.actuals[i].P_out,
-        // относительная ошибка прогноза в точке, % (только где есть факт)
-        err_in:
-          data.actuals[i].P_in > 0 ? (Math.abs(r.P_in - data.actuals[i].P_in) / data.actuals[i].P_in) * 100 : null,
-        err_out:
-          data.actuals[i].P_out > 0 ? (Math.abs(r.P_out - data.actuals[i].P_out) / data.actuals[i].P_out) * 100 : null,
       })) ?? [],
     [data],
   )
-  const hasFact = rows.some((r) => r.fact_P_in != null)
-  const stationQuality = quality?.available ? quality.stations[station] : null
+  const hasFact = rows.some((r) => r.fact_P_in != null || r.fact_P_out != null)
+  const showFact = hasFact && show.includes('fact')
+  const showBaseline = show.includes('baseline')
+  const stationQuality = data && quality?.available ? quality.stations[data.station] : null
   // training dates (up to and including train_end_date) are not available for the forecast
   const outOfRange = (d) =>
     !range || d.isBefore(dayjs(range.train_end_date).add(1, 'day'), 'day') || d.isAfter(dayjs(range.max_date), 'day')
 
-  const columns = [
-    { title: 'Время', dataIndex: 't', width: 80 },
-    { title: 'Давление на входе (прогноз)', dataIndex: 'P_in', align: 'right', render: (v) => <b>{fmt(v)}</b> },
-    { title: 'Давление на выходе (прогноз)', dataIndex: 'P_out', align: 'right', render: (v) => <b>{fmt(v)}</b> },
-    { title: 'Давление на входе (факт)', dataIndex: 'fact_P_in', align: 'right', render: fmt },
-    { title: 'Давление на выходе (факт)', dataIndex: 'fact_P_out', align: 'right', render: fmt },
-  ]
-
-  // axis margin: half of the visible range is left above and below the curve, so that the
-  // daily fluctuation does not visually "swell"; bounds are rounded outward to 0.5
-  const yDomain = useMemo(() => {
-    const keys = ['P_in', 'P_out', 'fact_P_in', 'fact_P_out']
-    if (show.includes('baseline')) keys.push('baseline_P_in', 'baseline_P_out')
-    const values = rows.flatMap((r) => keys.map((k) => r[k]).filter((v) => v != null))
-    if (!values.length) return ['auto', 'auto']
-    const lo = Math.min(...values)
-    const hi = Math.max(...values)
-    const pad = Math.max(1.5, 0.5 * (hi - lo))
-    return [Math.floor((lo - pad) * 2) / 2, Math.ceil((hi + pad) * 2) / 2]
-  }, [rows, show])
-
-  const stat = (title, value, suffix) => (
-    <Col flex="1 1 185px">
-      <Card size="small" variant="borderless" style={{ height: '100%' }} styles={{ body: { padding: '8px 12px' } }}>
-        <Statistic
-          title={<span style={{ display: 'block', minHeight: 44, lineHeight: '20px' }}>{title}</span>}
-          value={value ?? '—'}
-          precision={value == null ? undefined : 2}
-          suffix={value == null ? '' : suffix}
-        />
-      </Card>
-    </Col>
-  )
-
   return (
-    <Space direction="vertical" size={16} style={{ width: '100%' }}>
-      <Card variant="borderless">
-        <Flex gap={16} wrap align="center">
-          <Segmented
-            value={station}
-            onChange={setStation}
-            options={stations.map((s) => s.station)}
-            size="large"
-          />
-          <Space.Compact>
-            <Button onClick={() => shift(-1)} disabled={!data || outOfRange(date.add(-1, 'day'))}>Предыдущая</Button>
-            <DatePicker value={date} onChange={(d) => d && setDate(d)} allowClear={false} disabledDate={outOfRange} style={{ width: 150 }} />
-            <Button onClick={() => shift(1)} disabled={!data || outOfRange(date.add(1, 'day'))}>Следующая</Button>
-          </Space.Compact>
-          <Button type="primary" size="large" loading={loading} disabled={!station || !date} onClick={() => run()}>
-            Рассчитать прогноз
-          </Button>
-          <Button size="large" onClick={csv} disabled={!data}>
-            CSV
-          </Button>
-        </Flex>
-      </Card>
+    <div className="stack">
+      <div className="panel toolbar">
+        <div className="field">
+          <span className="label">Станция</span>
+          <Segmented value={station} onChange={changeStation} options={stations.map((s) => s.station)} />
+        </div>
+        <div className="field">
+          <label htmlFor="day">Сутки прогноза</label>
+          <div className="day-nav">
+            <Button aria-label="Предыдущие сутки" onClick={() => changeDate(date.add(-1, 'day'))} disabled={outOfRange(date.add(-1, 'day'))}>←</Button>
+            <DatePicker id="day" value={date} onChange={changeDate} format="DD.MM.YYYY" allowClear={false} disabledDate={outOfRange} style={{ width: 150 }} />
+            <Button aria-label="Следующие сутки" onClick={() => changeDate(date.add(1, 'day'))} disabled={outOfRange(date.add(1, 'day'))}>→</Button>
+          </div>
+        </div>
+        <Button type="primary" loading={loading} disabled={!station || !date} onClick={() => run()}>
+          Рассчитать прогноз
+        </Button>
+        <Button onClick={csv} disabled={!data || loading}>Скачать CSV</Button>
+      </div>
 
-      {error && <Alert type="error" showIcon message={error} />}
+      {error && <div className="notice error" role="alert">{error}</div>}
+
+      {!data && !error && (
+        <div className="panel">
+          <h2>Как получить прогноз</h2>
+          <ol className="steps">
+            <li>Выберите компрессорную станцию и сутки, на которые нужен план.</li>
+            <li>Нажмите «Рассчитать прогноз». Появятся 12 значений с шагом два часа для входа и выхода.</li>
+            <li>Скачайте CSV: файл открывается в Excel без настройки.</li>
+          </ol>
+        </div>
+      )}
 
       {data && (
         <>
-          <Card variant="borderless">
-            <Descriptions size="small" column={{ xs: 1, sm: 2, md: 4 }}>
-              <Descriptions.Item label="Станция">{data.station}</Descriptions.Item>
-              <Descriptions.Item label="Прогноз на">{data.target_date}</Descriptions.Item>
-              <Descriptions.Item label="Момент выпуска">{data.issued_at.replace('T', ' ')}</Descriptions.Item>
-            </Descriptions>
-          </Card>
+          <p className="muted">
+            {data.station}, прогноз на {human(data.target_date)}. Рассчитан по измерениям до {data.issued_at.slice(11, 16)}{' '}
+            {human(data.issued_at)} включительно.
+          </p>
+          <div className="figures">
+            <Figure label="Среднее на входе" value={average(rows, 'P_in')} />
+            <Figure label="Среднее на выходе" value={average(rows, 'P_out')} />
+            <Figure label="Ошибка модели за эти сутки" value={pairMean(mape(rows, 'P_in', 'fact_P_in'), mape(rows, 'P_out', 'fact_P_out'))} suffix=" %" />
+            <Figure label="Ошибка способа «как вчера»" value={pairMean(mape(rows, 'baseline_P_in', 'fact_P_in'), mape(rows, 'baseline_P_out', 'fact_P_out'))} suffix=" %" />
+            <Figure label="Ошибка модели за декабрь" value={stationQuality?.mean} suffix=" %" />
+          </div>
 
-          <Row gutter={[12, 12]}>
-            {stat('Среднее давление на входе (прогноз)', rows.reduce((s, r) => s + r.P_in, 0) / rows.length)}
-            {stat('Среднее давление на выходе (прогноз)', rows.reduce((s, r) => s + r.P_out, 0) / rows.length)}
-            {hasFact && stat('MAPE модели за день', (mape(rows, 'P_in', 'fact_P_in') + mape(rows, 'P_out', 'fact_P_out')) / 2, '%')}
-            {hasFact && stat('MAPE «как вчера»', (mape(rows, 'baseline_P_in', 'fact_P_in') + mape(rows, 'baseline_P_out', 'fact_P_out')) / 2, '%')}
-            {stationQuality && (
-              <Col flex="1 1 185px">
-                <Card size="small" variant="borderless" style={{ height: '100%' }} styles={{ body: { padding: '8px 12px' } }}>
-                  <Statistic
-                    title="MAPE модели за декабрь (тест)"
-                    value={stationQuality.mean}
-                    precision={2}
-                    suffix="%"
-                  />
-                </Card>
-              </Col>
-            )}
-          </Row>
-
-          <Card variant="borderless" title="Прогноз на сутки (шаг 2 часа)"
-            extra={
-              <Checkbox.Group
-                value={show}
-                onChange={setShow}
-                options={[
-                  { value: 'fact', label: 'Факт' },
-                  { value: 'baseline', label: '«Как вчера»' },
-                  { value: 'error', label: 'Ошибка модели' },
-                ]}
-              />
-            }
-          >
-            <div style={{ width: '100%', height: 340 }}>
-              <ResponsiveContainer>
-                <LineChart data={rows} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
-                  <CartesianGrid stroke="#eef1f7" vertical={false} />
-                  <XAxis dataKey="t" tick={{ fontSize: 12, fill: '#64748b' }} tickLine={false} axisLine={{ stroke: '#e2e8f0' }} />
-                  <YAxis domain={yDomain} tickFormatter={(v) => Number(v).toFixed(1)} tick={{ fontSize: 12, fill: '#64748b' }} tickLine={false} axisLine={false} width={46} />
-                  {show.includes('error') && hasFact && (
-                    <YAxis
-                      yAxisId="err"
-                      orientation="right"
-                      domain={[() => 0, (max) => Math.ceil(max + 0.5)]}
-                      tickFormatter={(v) => `${v}%`}
-                      tick={{ fontSize: 12, fill: '#b91c1c' }}
-                      tickLine={false}
-                      axisLine={false}
-                      width={46}
-                    />
-                  )}
-                  <Tooltip
-                    formatter={(v) => (v == null ? '—' : Number(v).toFixed(2))}
-                    contentStyle={{ borderRadius: 4, border: '1px solid #d9d9d9', boxShadow: 'none' }}
-                  />
-                  <Legend iconType="plainline" />
-                  <Line isAnimationActive={false} name="Давление на входе (прогноз)" dataKey="P_in" stroke={COLORS.in} strokeWidth={2.5} dot={{ r: 3 }} />
-                  <Line isAnimationActive={false} name="Давление на выходе (прогноз)" dataKey="P_out" stroke={COLORS.out} strokeWidth={2.5} dot={{ r: 3 }} />
-                  {show.includes('fact') && hasFact && (
-                    <Line isAnimationActive={false} name="Давление на входе (факт)" dataKey="fact_P_in" stroke={COLORS.in} strokeDasharray="6 4" strokeWidth={1.8} dot={false} connectNulls />
-                  )}
-                  {show.includes('fact') && hasFact && (
-                    <Line isAnimationActive={false} name="Давление на выходе (факт)" dataKey="fact_P_out" stroke={COLORS.out} strokeDasharray="6 4" strokeWidth={1.8} dot={false} connectNulls />
-                  )}
-                  {show.includes('baseline') && (
-                    <Line isAnimationActive={false} name="Вход «как вчера»" dataKey="baseline_P_in" stroke="#94a3b8" strokeWidth={1.5} dot={false} />
-                  )}
-                  {show.includes('baseline') && (
-                    <Line isAnimationActive={false} name="Выход «как вчера»" dataKey="baseline_P_out" stroke="#cbd5e1" strokeWidth={1.5} dot={false} />
-                  )}
-                  {show.includes('error') && hasFact && (
-                    <Line isAnimationActive={false} yAxisId="err" name="Ошибка входа, %" dataKey="err_in" stroke="#dc2626" strokeDasharray="2 3" strokeWidth={1.6} dot={false} connectNulls />
-                  )}
-                  {show.includes('error') && hasFact && (
-                    <Line isAnimationActive={false} yAxisId="err" name="Ошибка выхода, %" dataKey="err_out" stroke="#ea580c" strokeDasharray="2 3" strokeWidth={1.6} dot={false} connectNulls />
-                  )}
-                </LineChart>
-              </ResponsiveContainer>
+          <div className="forecast-grid">
+            <div className="panel stack">
+              <div className="legend">
+                <span><i style={{ borderColor: SERIES[0].color }} /><i style={{ borderColor: SERIES[1].color, marginLeft: -5 }} />Прогноз</span>
+                <Checkbox checked={showFact} disabled={!hasFact} onChange={(e) => toggle('fact', e.target.checked)}>
+                  <i style={{ borderColor: '#1b2321', borderTopStyle: 'dashed' }} />Факт
+                </Checkbox>
+                <Checkbox checked={showBaseline} onChange={(e) => toggle('baseline', e.target.checked)}>
+                  <i style={{ borderColor: GREY, borderTopStyle: 'dotted' }} />Как вчера
+                </Checkbox>
+              </div>
+              {SERIES.map((series) => (
+                <PressureChart key={series.key} rows={rows} series={series} showFact={showFact} showBaseline={showBaseline} onHover={setHover} />
+              ))}
             </div>
-          </Card>
-
-          <Card variant="borderless">
-            <Table size="small" pagination={false} rowKey="time" columns={columns} dataSource={rows} />
-            <Typography.Paragraph type="secondary" style={{ margin: '12px 0 0' }}>
-              Факт показан только для сравнения с историей и не используется моделью. Единицы давления — как в исходных файлах.
-            </Typography.Paragraph>
-          </Card>
+            <div className="panel">
+              <h2 style={{ marginBottom: 8 }}>Значения по часам</h2>
+              <div className="table-wrap">
+                <table className="data">
+                  <thead>
+                    <tr><th>Время</th><th>Вход, прогноз</th><th>Вход, факт</th><th>Выход, прогноз</th><th>Выход, факт</th></tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((r) => (
+                      <tr key={r.time} className={hover === r.t ? 'active' : ''}>
+                        <td>{r.t}</td>
+                        <td><b>{fmt(r.P_in)}</b></td>
+                        <td>{fmt(r.fact_P_in)}</td>
+                        <td><b>{fmt(r.P_out)}</b></td>
+                        <td>{fmt(r.fact_P_out)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="muted" style={{ marginTop: 12 }}>
+                Факт взят из истории для сравнения, модель его не видит. Единицы давления такие же, как в исходных файлах.
+                Ошибка — среднее относительное отклонение от факта (MAPE).
+              </p>
+            </div>
+          </div>
         </>
       )}
-    </Space>
+    </div>
   )
 }
 
 export default function ForecastApp() {
   return (
     <Shell
-      title="Прогноз входного и выходного давления"
-      subtitle="12 точек на следующие сутки с шагом два часа. Вход модели — только измерения не позднее 22:00 предыдущего дня."
+      title="Прогноз давления на сутки"
+      subtitle="Давление на входе и выходе компрессорной станции на следующие сутки, 12 значений с шагом два часа. Данные нужны для плана электропотребления."
     >
       <Forecast />
     </Shell>
