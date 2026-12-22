@@ -1,0 +1,170 @@
+{
+  "model": "microsoft/trocr-base-printed",
+  "formats": "ABC",
+  "history": [
+    {
+      "round": 0,
+      "epoch": 1,
+      "loss": 0.8165,
+      "cer_A": 0.383,
+      "exact_A": 0.2636,
+      "cer_all": 0.496,
+      "exact_all": 0.1417,
+      "sec": 318,
+      "metrics": {
+        "all": {
+          "n": 240,
+          "exact_pair": 0.1417,
+          "cer": 0.496,
+          "heat_acc": 0.2542,
+          "sheet_acc": 0.2292
+        },
+        "A": {
+          "n": 129,
+          "exact_pair": 0.2636,
+          "cer": 0.383,
+          "heat_acc": 0.3566,
+          "sheet_acc": 0.4264
+        },
+        "C": {
+          "n": 28,
+          "exact_pair": 0.0,
+          "cer": 0.6494,
+          "heat_acc": 0.1786,
+          "sheet_acc": 0.0
+        },
+        "B": {
+          "n": 83,
+          "exact_pair": 0.0,
+          "cer": 0.7254,
+          "heat_acc": 0.1205,
+          "sheet_acc": 0.0
+        }
+      },
+      "best": true
+    },
+    {
+      "round": 0,
+      "epoch": 2,
+      "loss": 0.1761,
+      "cer_A": 0.3199,
+      "exact_A": 0.4574,
+      "cer_all": 0.422,
+      "exact_all": 0.2458,
+      "sec": 366,
+      "metrics": {
+        "all": {
+          "n": 240,
+          "exact_pair": 0.2458,
+          "cer": 0.422,
+          "heat_acc": 0.3458,
+          "sheet_acc": 0.2917
+        },
+        "A": {
+          "n": 129,
+          "exact_pair": 0.4574,
+          "cer": 0.3199,
+          "heat_acc": 0.5504,
+          "sheet_acc": 0.5426
+        },
+        "C": {
+          "n": 28,
+          "exact_pair": 0.0,
+          "cer": 0.6026,
+          "heat_acc": 0.25,
+          "sheet_acc": 0.0
+        },
+        "B": {
+          "n": 83,
+          "exact_pair": 0.0,
+          "cer": 0.6149,
+          "heat_acc": 0.0602,
+          "sheet_acc": 0.0
+        }
+      },
+      "best": true
+    },
+    {
+      "round": 0,
+      "epoch": 3,
+      "loss": 0.1218,
+      "cer_A": 0.2407,
+      "exact_A": 0.4109,
+      "cer_all": 0.3245,
+      "exact_all": 0.2208,
+      "sec": 349,
+      "metrics": {
+        "all": {
+          "n": 240,
+          "exact_pair": 0.2208,
+          "cer": 0.3245,
+          "heat_acc": 0.3208,
+          "sheet_acc": 0.3042
+        },
+        "A": {
+          "n": 129,
+          "exact_pair": 0.4109,
+          "cer": 0.2407,
+          "heat_acc": 0.4729,
+          "sheet_acc": 0.5659
+        },
+        "C": {
+          "n": 28,
+          "exact_pair": 0.0,
+          "cer": 0.3844,
+          "heat_acc": 0.3571,
+          "sheet_acc": 0.0
+        },
+        "B": {
+          "n": 83,
+          "exact_pair": 0.0,
+          "cer": 0.5132,
+          "heat_acc": 0.0723,
+          "sheet_acc": 0.0
+        }
+      },
+      "best": true
+    },
+    {
+      "round": 0,
+      "epoch": 4,
+      "loss": 0.0957,
+      "cer_A": 0.4197,
+      "exact_A": 0.2481,
+      "cer_all": 0.4563,
+      "exact_all": 0.1333,
+      "sec": 335,
+      "metrics": {
+        "all": {
+          "n": 240,
+          "exact_pair": 0.1333,
+          "cer": 0.4563,
+          "heat_acc": 0.2708,
+          "sheet_acc": 0.2167
+        },
+        "A": {
+          "n": 129,
+          "exact_pair": 0.2481,
+          "cer": 0.4197,
+          "heat_acc": 0.3333,
+          "sheet_acc": 0.4031
+        },
+        "C": {
+          "n": 28,
+          "exact_pair": 0.0,
+          "cer": 0.5299,
+          "heat_acc": 0.2857,
+          "sheet_acc": 0.0
+        },
+        "B": {
+          "n": 83,
+          "exact_pair": 0.0,
+          "cer": 0.5228,
+          "heat_acc": 0.1687,
+          "sheet_acc": 0.0
+        }
+      }
+    }
+  ],
+  "best_cer_A": 0.3245
+}

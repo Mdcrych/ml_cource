@@ -1,0 +1,30 @@
+{
+  "all": {
+    "n": 180,
+    "exact_pair": 0.1667,
+    "cer": 0.3326,
+    "heat_acc": 0.3167,
+    "sheet_acc": 0.2611
+  },
+  "A": {
+    "n": 100,
+    "exact_pair": 0.3,
+    "cer": 0.2759,
+    "heat_acc": 0.45,
+    "sheet_acc": 0.47
+  },
+  "B": {
+    "n": 52,
+    "exact_pair": 0.0,
+    "cer": 0.4402,
+    "heat_acc": 0.1731,
+    "sheet_acc": 0.0
+  },
+  "C": {
+    "n": 28,
+    "exact_pair": 0.0,
+    "cer": 0.4593,
+    "heat_acc": 0.1071,
+    "sheet_acc": 0.0
+  }
+}

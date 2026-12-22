@@ -1,0 +1,13 @@
+{
+  "seed": 2026,
+  "source_rows_all_sheets": 1852,
+  "usable_rows": 1794,
+  "catalog_size": 664,
+  "groups": 495,
+  "split_groups": {
+    "dev": 297,
+    "val": 99,
+    "test": 99
+  },
+  "excluded_or_split_log_entries": 1267
+}

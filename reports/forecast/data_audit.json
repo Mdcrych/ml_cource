@@ -1,0 +1,90 @@
+{
+  "КС-15": {
+    "source_rows": 13137,
+    "was_sorted": true,
+    "duplicate_rows": 0,
+    "off_grid_rows_excluded": 0,
+    "null_P_in": 0,
+    "nonpositive_P_in": 2,
+    "null_P_out": 0,
+    "nonpositive_P_out": 2,
+    "first": "2021-01-01 02:00:00",
+    "last": "2023-12-31 22:00:00",
+    "grid_points": 13140,
+    "missing_points": {
+      "P_in": 5,
+      "P_out": 5
+    },
+    "missing_share": {
+      "P_in": 0.00038,
+      "P_out": 0.00038
+    },
+    "exceptions_log": []
+  },
+  "КС-16": {
+    "source_rows": 13139,
+    "was_sorted": true,
+    "duplicate_rows": 0,
+    "off_grid_rows_excluded": 0,
+    "null_P_in": 0,
+    "nonpositive_P_in": 0,
+    "null_P_out": 0,
+    "nonpositive_P_out": 0,
+    "first": "2021-01-01 02:00:00",
+    "last": "2023-12-31 22:00:00",
+    "grid_points": 13140,
+    "missing_points": {
+      "P_in": 1,
+      "P_out": 1
+    },
+    "missing_share": {
+      "P_in": 8e-05,
+      "P_out": 8e-05
+    },
+    "exceptions_log": []
+  },
+  "КС-17": {
+    "source_rows": 13137,
+    "was_sorted": true,
+    "duplicate_rows": 0,
+    "off_grid_rows_excluded": 0,
+    "null_P_in": 1,
+    "nonpositive_P_in": 0,
+    "null_P_out": 0,
+    "nonpositive_P_out": 0,
+    "first": "2021-01-01 02:00:00",
+    "last": "2023-12-31 22:00:00",
+    "grid_points": 13140,
+    "missing_points": {
+      "P_in": 4,
+      "P_out": 3
+    },
+    "missing_share": {
+      "P_in": 0.0003,
+      "P_out": 0.00023
+    },
+    "exceptions_log": []
+  },
+  "КС-19": {
+    "source_rows": 13133,
+    "was_sorted": true,
+    "duplicate_rows": 0,
+    "off_grid_rows_excluded": 0,
+    "null_P_in": 2,
+    "nonpositive_P_in": 0,
+    "null_P_out": 0,
+    "nonpositive_P_out": 0,
+    "first": "2021-01-01 02:00:00",
+    "last": "2023-12-31 22:00:00",
+    "grid_points": 13140,
+    "missing_points": {
+      "P_in": 9,
+      "P_out": 7
+    },
+    "missing_share": {
+      "P_in": 0.00068,
+      "P_out": 0.00053
+    },
+    "exceptions_log": []
+  }
+}

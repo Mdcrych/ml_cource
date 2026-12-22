@@ -1,0 +1,22 @@
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    index index.html;
+    client_max_body_size 25m;
+
+    # resolved at request time, so the web container starts even if the API is still loading
+    resolver 127.0.0.11 valid=10s ipv6=off;
+
+    location ~ ^/(v1|health) {
+        set $upstream http://${API_UPSTREAM};
+        proxy_pass $upstream;
+        proxy_set_header Host $host;
+        proxy_read_timeout 600s;
+        proxy_send_timeout 600s;
+    }
+
+    location / {
+        try_files $uri /index.html;
+    }
+}

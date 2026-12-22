@@ -1,0 +1,15 @@
+{
+  "requests": 100,
+  "p50_s": 0.0445190829996136,
+  "p95_s": 0.05389683000248624,
+  "max_s": 0.06586560400319286,
+  "p95_under_2s": true,
+  "query_set": "test representatives (cycled)",
+  "environment": {
+    "cpu": "AMD Ryzen 7 5700X 8-Core Processor",
+    "cpu_count": 16,
+    "image_version": "1.0.0",
+    "app_version": "1.0.0",
+    "python": "3.12.8"
+  }
+}

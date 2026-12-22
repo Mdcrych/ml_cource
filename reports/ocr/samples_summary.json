@@ -1,0 +1,12 @@
+{
+  "seed": 2026,
+  "sample": 300,
+  "dev": 120,
+  "test": 180,
+  "format_hint_counts": {
+    "В": 168,
+    "Z": 86,
+    "V": 46
+  },
+  "groups_in_both_parts": []
+}

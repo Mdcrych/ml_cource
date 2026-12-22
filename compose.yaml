@@ -1,0 +1,104 @@
+# Three independent services, each = API container + nginx container with its React UI.
+# Ports are published on the loopback interface only.
+name: ml-course
+
+x-api: &api
+  restart: unless-stopped
+  user: "10001:10001"
+  environment: &api-env
+    IMAGE_VERSION: ${IMAGE_VERSION:-1.0.0}
+
+x-web: &web
+  restart: unless-stopped
+
+services:
+  # ------------------------------------------------------------------ 1. nomenclature search
+  search-api:
+    <<: *api
+    build: ./services/search
+    image: ml-course/search-api:${IMAGE_VERSION:-1.0.0}
+    volumes:
+      - ${SEARCH_DATA_DIR:-./Проект поиск номенклатур и сравнение позиций запроса клиентов с номенклатурами поставщика}:/data:ro
+      - search-weights:/weights:ro
+      - search-artifacts:/artifacts
+  # one-off commands with a writable weights volume (fetch-weights); starts with `--profile tools`
+  search-tools:
+    <<: *api
+    profiles: [tools]
+    restart: "no"
+    image: ml-course/search-api:${IMAGE_VERSION:-1.0.0}
+    volumes:
+      - ${SEARCH_DATA_DIR:-./Проект поиск номенклатур и сравнение позиций запроса клиентов с номенклатурами поставщика}:/data:ro
+      - search-weights:/weights
+      - search-artifacts:/artifacts
+  search-web:
+    <<: *web
+    build: { context: ./frontend, args: { APP: search } }
+    image: ml-course/search-web:${IMAGE_VERSION:-1.0.0}
+    environment: { API_UPSTREAM: "search-api:8000" }
+    ports: ["127.0.0.1:${SEARCH_PORT:-8001}:8080"]
+    depends_on: [search-api]
+
+  # ------------------------------------------------------------------ 2. marking reader
+  ocr-api:
+    <<: *api
+    build: ./services/ocr
+    image: ml-course/ocr-api:${IMAGE_VERSION:-1.0.0}
+    volumes:
+      - ${OCR_DATA_DIR:-./Проект создание системы автоматического считывания маркировки продукции (буквенные и цифровые изображения)}:/data:ro
+      - ocr-weights:/weights:ro
+      - ocr-artifacts:/artifacts
+  ocr-web:
+    <<: *web
+    build: { context: ./frontend, args: { APP: ocr } }
+    image: ml-course/ocr-web:${IMAGE_VERSION:-1.0.0}
+    environment: { API_UPSTREAM: "ocr-api:8000" }
+    ports: ["127.0.0.1:${OCR_PORT:-8002}:8080"]
+    depends_on: [ocr-api]
+  # one-off commands that need the weights volume writable / the network (fetch-weights)
+  ocr-tools:
+    <<: *api
+    profiles: [tools]
+    restart: "no"
+    image: ml-course/ocr-api:${IMAGE_VERSION:-1.0.0}
+    volumes:
+      - ${OCR_DATA_DIR:-./Проект создание системы автоматического считывания маркировки продукции (буквенные и цифровые изображения)}:/data:ro
+      - ocr-weights:/weights
+      - ocr-artifacts:/artifacts
+
+  # GPU fine-tuning of the marking recognizer.  It is opt-in and never starts with the web service.
+  ocr-train:
+    profiles: [gpu]
+    build:
+      context: ./services/ocr
+      dockerfile: train/Dockerfile
+    image: ml-course/ocr-train:${IMAGE_VERSION:-1.0.0}
+    gpus: all
+    shm_size: 4gb  # DataLoader workers pass batches through /dev/shm (Docker default is 64 MB)
+    volumes:
+      - ${OCR_DATA_DIR:-./Проект создание системы автоматического считывания маркировки продукции (буквенные и цифровые изображения)}:/data:ro
+      - ocr-weights:/weights:ro
+      - ocr-artifacts:/artifacts
+
+  # ------------------------------------------------------------------ 3. pressure forecast
+  forecast-api:
+    <<: *api
+    build: ./services/forecast
+    image: ml-course/forecast-api:${IMAGE_VERSION:-1.0.0}
+    volumes:
+      - ${FORECAST_DATA_DIR:-./Проект создание системы планирования электропотребления на основе прогнозирования входного и выходного давления}:/data:ro
+      - forecast-artifacts:/artifacts
+  forecast-web:
+    <<: *web
+    build: { context: ./frontend, args: { APP: forecast } }
+    image: ml-course/forecast-web:${IMAGE_VERSION:-1.0.0}
+    environment: { API_UPSTREAM: "forecast-api:8000" }
+    ports: ["127.0.0.1:${FORECAST_PORT:-8003}:8080"]
+    depends_on: [forecast-api]
+
+volumes:
+  search-artifacts:
+  search-weights:
+  ocr-artifacts:
+  ocr-weights:
+  forecast-artifacts:

@@ -1,0 +1,134 @@
+{
+  "seed": 2026,
+  "train_target_days": [
+    "start",
+    "2023-10-31"
+  ],
+  "selection_days": [
+    "2023-11-01",
+    "2023-11-30"
+  ],
+  "series": {
+    "КС-15/P_in": {
+      "train_rows": 12308,
+      "selected": "ridge:100",
+      "november_mape_candidates": {
+        "ridge:1": 1.5502,
+        "ridge:10": 1.5323,
+        "ridge:100": 1.4938,
+        "ridge:1000": 1.7215,
+        "catboost:4": 1.6269,
+        "catboost:6": 1.5914
+      },
+      "november_mape_selected": 1.4938,
+      "november_mape_baseline": 2.3309,
+      "skipped": {}
+    },
+    "КС-15/P_out": {
+      "train_rows": 12308,
+      "selected": "ridge:100",
+      "november_mape_candidates": {
+        "ridge:1": 1.5504,
+        "ridge:10": 1.5305,
+        "ridge:100": 1.51,
+        "ridge:1000": 1.7494,
+        "catboost:4": 1.611,
+        "catboost:6": 1.6013
+      },
+      "november_mape_selected": 1.51,
+      "november_mape_baseline": 2.315,
+      "skipped": {}
+    },
+    "КС-16/P_in": {
+      "train_rows": 12312,
+      "selected": "ridge:1",
+      "november_mape_candidates": {
+        "ridge:1": 1.4768,
+        "ridge:10": 1.4975,
+        "ridge:100": 1.5591,
+        "ridge:1000": 1.8492,
+        "catboost:4": 1.7488,
+        "catboost:6": 1.6734
+      },
+      "november_mape_selected": 1.4768,
+      "november_mape_baseline": 2.3413,
+      "skipped": {}
+    },
+    "КС-16/P_out": {
+      "train_rows": 12312,
+      "selected": "ridge:1",
+      "november_mape_candidates": {
+        "ridge:1": 1.4736,
+        "ridge:10": 1.4796,
+        "ridge:100": 1.5314,
+        "ridge:1000": 1.8187,
+        "catboost:4": 1.7506,
+        "catboost:6": 1.6679
+      },
+      "november_mape_selected": 1.4736,
+      "november_mape_baseline": 2.3413,
+      "skipped": {}
+    },
+    "КС-17/P_in": {
+      "train_rows": 12310,
+      "selected": "ridge:10",
+      "november_mape_candidates": {
+        "ridge:1": 1.5829,
+        "ridge:10": 1.5422,
+        "ridge:100": 1.5519,
+        "ridge:1000": 1.8361,
+        "catboost:4": 1.8251,
+        "catboost:6": 1.77
+      },
+      "november_mape_selected": 1.5422,
+      "november_mape_baseline": 2.1998,
+      "skipped": {}
+    },
+    "КС-17/P_out": {
+      "train_rows": 12311,
+      "selected": "ridge:10",
+      "november_mape_candidates": {
+        "ridge:1": 1.5262,
+        "ridge:10": 1.5102,
+        "ridge:100": 1.5267,
+        "ridge:1000": 1.8267,
+        "catboost:4": 1.67,
+        "catboost:6": 1.6101
+      },
+      "november_mape_selected": 1.5102,
+      "november_mape_baseline": 2.1757,
+      "skipped": {}
+    },
+    "КС-19/P_in": {
+      "train_rows": 12304,
+      "selected": "ridge:1",
+      "november_mape_candidates": {
+        "ridge:1": 1.1578,
+        "ridge:10": 1.1605,
+        "ridge:100": 1.2838,
+        "ridge:1000": 1.6015,
+        "catboost:4": 2.1227,
+        "catboost:6": 2.031
+      },
+      "november_mape_selected": 1.1578,
+      "november_mape_baseline": 1.7146,
+      "skipped": {}
+    },
+    "КС-19/P_out": {
+      "train_rows": 12306,
+      "selected": "ridge:10",
+      "november_mape_candidates": {
+        "ridge:1": 1.3977,
+        "ridge:10": 1.3577,
+        "ridge:100": 1.4046,
+        "ridge:1000": 1.69,
+        "catboost:4": 1.5769,
+        "catboost:6": 1.6076
+      },
+      "november_mape_selected": 1.3577,
+      "november_mape_baseline": 1.9381,
+      "skipped": {}
+    }
+  },
+  "train_seconds": 27.0
+}

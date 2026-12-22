@@ -1,0 +1,12 @@
+{
+  "photos": 2906,
+  "exact_duplicates_removed": 0,
+  "unique_photos": 2906,
+  "item_groups": 1629,
+  "near_duplicate_threshold_bits": 6,
+  "format_hint_counts": {
+    "В": 1611,
+    "Z": 842,
+    "V": 453
+  }
+}

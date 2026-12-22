@@ -1,0 +1,161 @@
+<title>Считывание маркировки плит</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column, a results table first, details below; steel-grey neutrals with a single blue accent. */
+:root {
+  --bg: #f3f5f7; --surface: #ffffff; --fg: #1b2530; --muted: #5b6876; --line: #d9dfe5;
+  --accent: #1f5f99; --good: #1d7a4a; --bad: #b3372c; --warn: #9a6a00; --soft: #e8eff6;
+  --sans: "IBM Plex Sans", system-ui, "Segoe UI", sans-serif; --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171d; --surface: #1a2129; --fg: #e4e9ee; --muted: #9aa7b4; --line: #2c3742;
+    --accent: #6fb0ec; --good: #5ec28a; --bad: #ee8176; --warn: #e0b04a; --soft: #1f2b37; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171d; --surface: #1a2129; --fg: #e4e9ee; --muted: #9aa7b4; --line: #2c3742;
+  --accent: #6fb0ec; --good: #5ec28a; --bad: #ee8176; --warn: #e0b04a; --soft: #1f2b37; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.55 var(--sans); padding-inline: 16px; padding-block: 28px 64px; }
+main { max-width: 860px; margin-inline: auto; display: flex; flex-direction: column; gap: 28px; }
+h1 { font-size: 1.9rem; line-height: 1.2; margin: 0 0 6px; text-wrap: balance; }
+h2 { font-size: 1.2rem; margin: 0 0 10px; text-wrap: balance; }
+p { margin: 0 0 10px; }
+.lead { color: var(--muted); max-width: 65ch; }
+.meta { font: 13px var(--mono); color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; }
+.verdict ul { margin: 6px 0 0; padding-left: 20px; }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; background: var(--surface); }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+th { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.best td { background: var(--soft); font-weight: 500; }
+.ok { color: var(--good); } .no { color: var(--bad); } .wr { color: var(--warn); }
+code { font: 13px var(--mono); background: var(--soft); padding: 1px 5px; border-radius: 3px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.cols > div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; min-width: 0; }
+.cols h3 { font-size: 1rem; margin: 0 0 6px; }
+.cols p { font-size: 14px; color: var(--muted); margin: 0; }
+ol, ul { margin: 0; padding-left: 20px; }
+li { margin-bottom: 4px; }
+</style>
+<main>
+  <header>
+    <h1>Считывание маркировки со стальных плит</h1>
+    <p class="lead">Итоги ML MVP №2: как устроено решение, какая размечена выборка, что получилось на тесте и какие у результата ограничения.</p>
+    <div class="meta">2906 фото 1280×720 · тест 361 фото · 16 октября 2026</div>
+  </header>
+
+  <div class="verdict">
+    <strong>Коротко</strong>
+    <ul>
+      <li>Порог ТЗ по паре «плавка + лист» (≥ 70 %) выполнен: <strong>90,7 %</strong> на 258 тестовых фото, где оба поля читаются; на всех 361 тестовых фото <strong>73,7 %</strong>. Измерено на CPU, без списка известных плавок.</li>
+      <li>Скорость на CPU без видеокарты: <strong>2,7 с на фото в среднем, p95 3,2 с</strong> (лимит ТЗ 30 с).</li>
+      <li>Чтение символов на кадрах рамок плавки и листа даёт CER 0,022 и 0,016 (лимит 0,20), точность по полю 93 % и 95 %.</li>
+      <li>Главный выигрыш дал не поворот и не область, а детектор рамок плавки и листа: у форматов B и C пара выросла с 17–25 % до 88–95 %.</li>
+      <li>Метка в тесте — номер из имени файла; год плавки не сравнивается, потому что на плите он бывает другим.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>Данные и разметка</h2>
+    <p>Точечная маркировка (dot-matrix) на плитах: номер плавки и номер листа. Три формата: A (плавка с буквой В, лист из 9 цифр, 55 %), B (Z, лист 1–2 цифры, 29 %), C (V, лист 1–2 цифры, 16 %). Эталон берётся из имени файла.</p>
+    <p>Все 2906 фото просмотрены оператором в инструменте разметки (страница сервиса): читаемость каждого поля, ориентация и область блока, рамки плавки и листа. Размечено полностью 2147 (A 1219, B 576, C 352), нечитаемыми признаны 756, пропущено 3. Геометрия рамок проверяется автоматически, 141 подозрительная разметка исключена из обучения.</p>
+    <p>Тест — 361 фото (258 читаемых: A 126, B 91, C 41), составлен по целым плавкам: фото одной плавки целиком в тесте либо целиком в обучении. Исходные 180 фото расширены на 181 фото из 46 отложенных плавок уже после первого прогона; результаты старого и расширенного теста можно сравнить, основным считается расширенный.</p>
+  </section>
+
+  <section>
+    <h2>Результат на тесте (361 фото), без списка известных плавок</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Формат</th><th class="n">Читаемые, фото</th><th class="n">Пара (читаемые)</th><th class="n">Все, фото</th><th class="n">Пара (все)</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td class="n">126</td><td class="n ok">91,3 %</td><td class="n">181</td><td class="n">74,0 %</td></tr>
+        <tr><td>B</td><td class="n">91</td><td class="n ok">87,9 %</td><td class="n">128</td><td class="n">69,5 %</td></tr>
+        <tr><td>C</td><td class="n">41</td><td class="n ok">95,1 %</td><td class="n">52</td><td class="n">82,7 %</td></tr>
+        <tr class="best"><td>Всего</td><td class="n">258</td><td class="n ok">90,7 %</td><td class="n">361</td><td class="n">73,7 %</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="lead">Пара считается верной, если плавка (буква и цифры, без года) и лист совпали с эталоном целиком. Показатель «все» включает фото, которые оператор признал нечитаемыми.</p>
+
+    <h2 style="margin-top:14px">Как росло качество (пара, читаемые фото)</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Вариант</th><th class="n">Пара</th><th>Комментарий</th></tr></thead>
+      <tbody>
+        <tr><td>EasyOCR из сервиса (базовый вариант)</td><td class="n">0,8 %</td><td>CER 0,99; почти не читает точечный шрифт</td></tr>
+        <tr><td>TrOCR + строки и токены по морфологии, автоматические рамки</td><td class="n">≈ 48 %</td><td>A 75 %, B 25 %, C 17 %: маленький токен листа не находится</td></tr>
+        <tr><td>То же при рамках оператора (верхняя граница чтения)</td><td class="n">89 %</td><td>читалка не была узким местом</td></tr>
+        <tr class="best"><td>Область + поворот + детектор рамок + TrOCR, CPU</td><td class="n">90,7 %</td><td>итоговый вариант</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Как устроено решение</h2>
+    <ol>
+      <li><strong>Область маркировки.</strong> Детектор YOLOv8-s на целом фото; запасной вариант — классический поиск по плотности светлых точек.</li>
+      <li><strong>Поворот.</strong> Угол по проекционному профилю, затем модель поворота ConvNeXt-Tiny (убирает «вверх ногами» и остаточный наклон; 98 % верных решений на тесте).</li>
+      <li><strong>Рамки плавки и листа.</strong> Детектор YOLOv8-s с двумя классами на выровненном блоке.</li>
+      <li><strong>Чтение.</strong> TrOCR (<code>trocr-base-printed</code>), дообученный на рамках оператора с базовых весов; жадное декодирование, без словаря.</li>
+      <li><strong>Проверка формата.</strong> A: буква В и 6 цифр, лист 9 цифр; B/C: Z или V и 5 цифр, лист 1–2 цифры. Не подошло — поле «не распознано».</li>
+    </ol>
+    <p>Обучение: читалка и детекторы на видеокарте Colab (T4), модель поворота на синтетически повёрнутых блоках оператора. Тестовые фото в обучение не попадали.</p>
+  </section>
+
+  <section>
+    <h2>Скорость на CPU (361 фото, без видеокарты)</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Этап</th><th class="n">Среднее, с</th><th class="n">p95, с</th></tr></thead>
+      <tbody>
+        <tr><td>Область</td><td class="n">0,06</td><td class="n">0,07</td></tr>
+        <tr><td>Поворот</td><td class="n">0,18</td><td class="n">0,21</td></tr>
+        <tr><td>Рамки плавки и листа</td><td class="n">0,22</td><td class="n">0,25</td></tr>
+        <tr><td>Чтение TrOCR</td><td class="n">2,23</td><td class="n">2,71</td></tr>
+        <tr class="best"><td>Всего на фото</td><td class="n">2,69</td><td class="n">3,21</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Два шага ускорения чтения: читать только прямую ориентацию рамки (поворот уже исправлен) — с 10,6 до 6,0 с; жадное декодирование вместо beam search из трёх — до 3,0 с. Точность при этом не изменилась (90,3 % и 90,7 %). Экспорт в ONNX не потребовался: запас по лимиту ТЗ около десяти раз.</p>
+  </section>
+
+  <section>
+    <h2>Что пробовали и не помогло</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Попытка</th><th>Итог</th></tr></thead>
+      <tbody>
+        <tr><td>Словарь известных плавок при декодировании</td><td>Пара 32 %, исключён по требованию преподавателя</td></tr>
+        <tr><td>LightOnOCR-3-4B без дообучения на кадрах рамок</td><td>Плавка 4,8 %, лист 22,9 %: на мелких кадрах без контекста бесполезна</td></tr>
+        <tr><td>Модель поворота сама по себе</td><td>На сквозном тесте почти без эффекта (48,4 % против 49,6 %): конвейер и раньше читал обе ориентации</td></tr>
+        <tr><td>Бинаризация точек, блочные модели, CRAFT, самообучение на подписях EasyOCR</td><td>Хуже или без эффекта (подробности в истории репозитория)</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Ограничения, которые нужно назвать</h2>
+    <ul>
+      <li><strong>Эталон — имя файла.</strong> Номер на плите может отличаться от имени; такие расхождения оператор помечал нечитаемыми, но часть остаточных «ошибок» может быть ошибками имён.</li>
+      <li><strong>Год не сравнивается.</strong> На части фото год на плите отличается от года в имени, поэтому в проверке только буква и цифры плавки.</li>
+      <li><strong>Нечитаемые фото.</strong> 29 % расширенного теста (103 фото из 361) оператор признал нечитаемыми; показатель «все» (73,7 %) включает их. Для живой работы нужен показ «не распознано» и ручная правка оператором.</li>
+      <li><strong>Тест расширялся после первого прогона.</strong> Новые плавки отложены целиком и в обучение не попадали, но выбор набора делался после просмотра первых результатов.</li>
+      <li><strong>Вклад области и поворота отдельно не доказан.</strong> Главный выигрыш измерен для детектора рамок; влияние детектора области и модели поворота отдельно от него в сквозном тесте не выделено.</li>
+      <li><strong>Метрики CER для всего конвейера не считались</strong>, CER приведён для чтения по рамкам.</li>
+      <li><strong>Выбор эпох и порогов</strong> шёл по валидации (отложенные плавки), не по тесту.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Как показать</h2>
+    <p>В интерфейсе сервиса OCR: вкладка «Распознавание» (режим «нейросеть (детекторы + чтение)» по умолчанию, выбор фото из теста, результат с эталоном из имени файла) и вкладка «Разметка» (рамки, поворот, область). Развёртывание и веса: <code>reports/ocr/DEPLOY.md</code>. Скрипты обучения и замеров: <code>services/ocr/train/</code>, ноутбуки и данные для Colab: <code>services/ocr/train/colab/</code>.</p>
+  </section>
+</main>

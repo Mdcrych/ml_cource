@@ -1,0 +1,6 @@
+{
+  "kind": "authoritative_filename_metadata",
+  "description": "Имена файлов вручную размечены владельцем исходного набора",
+  "manual_second_pass": false,
+  "labels": 300
+}

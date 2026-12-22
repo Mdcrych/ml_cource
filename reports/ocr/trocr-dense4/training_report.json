@@ -1,0 +1,263 @@
+{
+  "model": "microsoft/trocr-base-printed",
+  "device": "NVIDIA GeForce RTX 3080 Ti",
+  "labels": {
+    "kind": "authoritative_filename_metadata",
+    "description": "Имена файлов вручную размечены владельцем исходного набора",
+    "manual_second_pass": false,
+    "labels": 300
+  },
+  "train": 2406,
+  "validation": 240,
+  "epoch_samples": 800,
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 2.6238,
+      "exact_pair": 0.0,
+      "cer": 0.4068,
+      "sec": 131,
+      "best": true
+    },
+    {
+      "epoch": 2,
+      "loss": 1.1934,
+      "exact_pair": 0.0,
+      "cer": 0.378,
+      "sec": 121,
+      "best": true
+    },
+    {
+      "epoch": 3,
+      "loss": 1.0816,
+      "exact_pair": 0.0,
+      "cer": 0.3702,
+      "sec": 121,
+      "best": true
+    },
+    {
+      "epoch": 4,
+      "loss": 0.9742,
+      "exact_pair": 0.0,
+      "cer": 0.4254,
+      "sec": 118
+    },
+    {
+      "epoch": 5,
+      "loss": 0.8507,
+      "exact_pair": 0.0,
+      "cer": 0.3903,
+      "sec": 121
+    },
+    {
+      "epoch": 6,
+      "loss": 0.7795,
+      "exact_pair": 0.0,
+      "cer": 0.3491,
+      "sec": 119,
+      "best": true
+    },
+    {
+      "epoch": 7,
+      "loss": 0.7239,
+      "exact_pair": 0.0,
+      "cer": 0.3667,
+      "sec": 119
+    },
+    {
+      "epoch": 8,
+      "loss": 0.6956,
+      "exact_pair": 0.0,
+      "cer": 0.3775,
+      "sec": 120
+    },
+    {
+      "epoch": 9,
+      "loss": 0.6762,
+      "exact_pair": 0.0,
+      "cer": 0.3491,
+      "sec": 119
+    },
+    {
+      "epoch": 10,
+      "loss": 0.6084,
+      "exact_pair": 0.0,
+      "cer": 0.3614,
+      "sec": 123
+    },
+    {
+      "epoch": 11,
+      "loss": 0.5864,
+      "exact_pair": 0.0,
+      "cer": 0.3321,
+      "sec": 118,
+      "best": true
+    },
+    {
+      "epoch": 12,
+      "loss": 0.5527,
+      "exact_pair": 0.0,
+      "cer": 0.3239,
+      "sec": 119,
+      "best": true
+    },
+    {
+      "epoch": 13,
+      "loss": 0.5096,
+      "exact_pair": 0.0,
+      "cer": 0.3243,
+      "sec": 118
+    },
+    {
+      "epoch": 14,
+      "loss": 0.4902,
+      "exact_pair": 0.0,
+      "cer": 0.342,
+      "sec": 119
+    },
+    {
+      "epoch": 15,
+      "loss": 0.4571,
+      "exact_pair": 0.0,
+      "cer": 0.3129,
+      "sec": 119,
+      "best": true
+    },
+    {
+      "epoch": 16,
+      "loss": 0.4078,
+      "exact_pair": 0.0,
+      "cer": 0.3397,
+      "sec": 119
+    },
+    {
+      "epoch": 17,
+      "loss": 0.389,
+      "exact_pair": 0.0,
+      "cer": 0.3369,
+      "sec": 119
+    },
+    {
+      "epoch": 18,
+      "loss": 0.364,
+      "exact_pair": 0.0,
+      "cer": 0.3273,
+      "sec": 119
+    },
+    {
+      "epoch": 19,
+      "loss": 0.3353,
+      "exact_pair": 0.0,
+      "cer": 0.3147,
+      "sec": 119
+    },
+    {
+      "epoch": 20,
+      "loss": 0.29,
+      "exact_pair": 0.0,
+      "cer": 0.3152,
+      "sec": 119
+    },
+    {
+      "epoch": 21,
+      "loss": 0.2755,
+      "exact_pair": 0.0,
+      "cer": 0.3225,
+      "sec": 119
+    },
+    {
+      "epoch": 22,
+      "loss": 0.2539,
+      "exact_pair": 0.0,
+      "cer": 0.3106,
+      "sec": 119,
+      "best": true
+    },
+    {
+      "epoch": 23,
+      "loss": 0.2306,
+      "exact_pair": 0.0,
+      "cer": 0.3053,
+      "sec": 119,
+      "best": true
+    },
+    {
+      "epoch": 24,
+      "loss": 0.2153,
+      "exact_pair": 0.0,
+      "cer": 0.3193,
+      "sec": 119
+    },
+    {
+      "epoch": 25,
+      "loss": 0.1838,
+      "exact_pair": 0.0,
+      "cer": 0.2989,
+      "sec": 119,
+      "best": true
+    },
+    {
+      "epoch": 26,
+      "loss": 0.1846,
+      "exact_pair": 0.0,
+      "cer": 0.317,
+      "sec": 119
+    },
+    {
+      "epoch": 27,
+      "loss": 0.1475,
+      "exact_pair": 0.0,
+      "cer": 0.3179,
+      "sec": 119
+    },
+    {
+      "epoch": 28,
+      "loss": 0.1406,
+      "exact_pair": 0.0,
+      "cer": 0.3197,
+      "sec": 119
+    },
+    {
+      "epoch": 29,
+      "loss": 0.1219,
+      "exact_pair": 0.0,
+      "cer": 0.3096,
+      "sec": 119
+    },
+    {
+      "epoch": 30,
+      "loss": 0.1024,
+      "exact_pair": 0.0,
+      "cer": 0.3193,
+      "sec": 119
+    },
+    {
+      "epoch": 31,
+      "loss": 0.0938,
+      "exact_pair": 0.0,
+      "cer": 0.3113,
+      "sec": 119
+    },
+    {
+      "epoch": 32,
+      "loss": 0.0963,
+      "exact_pair": 0.0,
+      "cer": 0.314,
+      "sec": 119
+    },
+    {
+      "epoch": 33,
+      "loss": 0.0853,
+      "exact_pair": 0.0,
+      "cer": 0.3108,
+      "sec": 119
+    }
+  ],
+  "best_cer": 0.29887691955076784,
+  "early_stopping": {
+    "monitor": "validation CER",
+    "patience": 8,
+    "min_delta": 0.002,
+    "stopped_after": 33
+  }
+}

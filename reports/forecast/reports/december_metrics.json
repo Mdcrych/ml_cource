@@ -1,0 +1,112 @@
+{
+  "test_days": [
+    "2023-12-01",
+    "2023-12-31"
+  ],
+  "series": {
+    "КС-15/P_in": {
+      "expected_points": 372,
+      "evaluated_points": 372,
+      "coverage": 1.0,
+      "excluded_missing_or_invalid_fact": 0,
+      "excluded_no_forecast_days": 0,
+      "MAPE_model_%": 2.0899,
+      "MAPE_baseline_%": 2.7435,
+      "MAE_model": 0.8882,
+      "MAE_baseline": 1.1565
+    },
+    "КС-15/P_out": {
+      "expected_points": 372,
+      "evaluated_points": 372,
+      "coverage": 1.0,
+      "excluded_missing_or_invalid_fact": 0,
+      "excluded_no_forecast_days": 0,
+      "MAPE_model_%": 1.5812,
+      "MAPE_baseline_%": 2.013,
+      "MAE_model": 0.7405,
+      "MAE_baseline": 0.9385
+    },
+    "КС-16/P_in": {
+      "expected_points": 372,
+      "evaluated_points": 372,
+      "coverage": 1.0,
+      "excluded_missing_or_invalid_fact": 0,
+      "excluded_no_forecast_days": 0,
+      "MAPE_model_%": 1.85,
+      "MAPE_baseline_%": 2.4439,
+      "MAE_model": 0.8024,
+      "MAE_baseline": 1.0718
+    },
+    "КС-16/P_out": {
+      "expected_points": 372,
+      "evaluated_points": 372,
+      "coverage": 1.0,
+      "excluded_missing_or_invalid_fact": 0,
+      "excluded_no_forecast_days": 0,
+      "MAPE_model_%": 2.0024,
+      "MAPE_baseline_%": 2.4262,
+      "MAE_model": 0.9231,
+      "MAE_baseline": 1.1089
+    },
+    "КС-17/P_in": {
+      "expected_points": 372,
+      "evaluated_points": 371,
+      "coverage": 0.9973,
+      "excluded_missing_or_invalid_fact": 1,
+      "excluded_no_forecast_days": 0,
+      "MAPE_model_%": 1.6584,
+      "MAPE_baseline_%": 2.1993,
+      "MAE_model": 0.7523,
+      "MAE_baseline": 0.9997
+    },
+    "КС-17/P_out": {
+      "expected_points": 372,
+      "evaluated_points": 371,
+      "coverage": 0.9973,
+      "excluded_missing_or_invalid_fact": 1,
+      "excluded_no_forecast_days": 0,
+      "MAPE_model_%": 1.7065,
+      "MAPE_baseline_%": 2.1993,
+      "MAE_model": 0.774,
+      "MAE_baseline": 0.9997
+    },
+    "КС-19/P_in": {
+      "expected_points": 372,
+      "evaluated_points": 372,
+      "coverage": 1.0,
+      "excluded_missing_or_invalid_fact": 0,
+      "excluded_no_forecast_days": 0,
+      "MAPE_model_%": 1.4945,
+      "MAPE_baseline_%": 2.4104,
+      "MAE_model": 0.5862,
+      "MAE_baseline": 0.9489
+    },
+    "КС-19/P_out": {
+      "expected_points": 372,
+      "evaluated_points": 372,
+      "coverage": 1.0,
+      "excluded_missing_or_invalid_fact": 0,
+      "excluded_no_forecast_days": 0,
+      "MAPE_model_%": 1.5698,
+      "MAPE_baseline_%": 2.0712,
+      "MAE_model": 0.7411,
+      "MAE_baseline": 0.9895
+    }
+  },
+  "mean_MAPE_model_%": 1.7441,
+  "mean_MAPE_baseline_%": 2.3133,
+  "refused_days": {},
+  "criteria": {
+    "MAPE <= 5% for every series": true,
+    "mean MAPE(model) <= mean MAPE(baseline)": true,
+    "coverage >= 95% for every series": true,
+    "no technical refusals": true
+  },
+  "environment": {
+    "cpu": "AMD Ryzen 7 5700X 8-Core Processor",
+    "cpu_count": 16,
+    "image_version": "1.0.0",
+    "app_version": "1.0.0",
+    "python": "3.12.8"
+  }
+}

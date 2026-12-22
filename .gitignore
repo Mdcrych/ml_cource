@@ -1,0 +1,36 @@
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+frontend/dist*/
+.env
+artifacts/
+tmp/
+legacy/frontend/node_modules/
+~$*
+
+# course datasets (large, mounted read-only into containers)
+Проект */
+
+# trained model weights (too large for git; kept locally / in the ocr-artifacts volume)
+models/*
+!models/ocr/
+models/ocr/*
+!models/ocr/lines-abc/
+weights/
+.venv-train/
+!models/ocr/lines-ann2/
+!models/ocr/rot-model/
+!models/ocr/region-yolo/
+!models/ocr/fields-yolo/
+!models/search/
+models/search/*
+!models/search/bi-encoder/
+!models/search/cross-encoder/
+colab_upload/
+# local build artifacts of the search index (reproducible via build-index)
+reports/search/*.joblib
+reports/search/search_config.json
+models/search/bi-encoder/.eval_results/
+.tmp-forecast/
+reports/search/decisions/

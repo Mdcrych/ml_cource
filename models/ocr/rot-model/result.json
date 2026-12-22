@@ -1,0 +1,15 @@
+{
+ "best_validation_within10": 0.96875,
+ "test_real_blocks": {
+  "within10": 0.9806201550387597,
+  "within5": 0.9806201550387597,
+  "median_err": 0.5018613040447235,
+  "flip_decision_accuracy": 0.9806201550387597,
+  "sideways_over_20deg": 0.0
+ },
+ "test_synthetic": {
+  "within10": 0.9854651162790697,
+  "median": 0.6039795257119529,
+  "mean": 3.3666352147078706
+ }
+}
