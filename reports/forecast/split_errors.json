@@ -1,0 +1,243 @@
+{
+  "note": "december_2022 and november_2022 are inside the training period",
+  "mean": {
+    "train": {
+      "MAPE_model_%": 1.5682,
+      "MAPE_baseline_%": 2.3619
+    },
+    "november_2022": {
+      "MAPE_model_%": 1.8563,
+      "MAPE_baseline_%": 3.0142
+    },
+    "december_2022": {
+      "MAPE_model_%": 1.498,
+      "MAPE_baseline_%": 2.0537
+    },
+    "val_november": {
+      "MAPE_model_%": 1.4403,
+      "MAPE_baseline_%": 2.1696
+    },
+    "test_december": {
+      "MAPE_model_%": 1.7441,
+      "MAPE_baseline_%": 2.3134
+    }
+  },
+  "series": {
+    "КС-15/P_in": {
+      "train": {
+        "MAPE_model_%": 2.0798,
+        "MAPE_baseline_%": 3.1102,
+        "points": 12308
+      },
+      "november_2022": {
+        "MAPE_model_%": 1.8295,
+        "MAPE_baseline_%": 2.8995,
+        "points": 360
+      },
+      "december_2022": {
+        "MAPE_model_%": 1.519,
+        "MAPE_baseline_%": 1.998,
+        "points": 372
+      },
+      "val_november": {
+        "MAPE_model_%": 1.4938,
+        "MAPE_baseline_%": 2.3309,
+        "points": 360
+      },
+      "test_december": {
+        "MAPE_model_%": 2.0899,
+        "MAPE_baseline_%": 2.7435,
+        "points": 372
+      }
+    },
+    "КС-15/P_out": {
+      "train": {
+        "MAPE_model_%": 1.8285,
+        "MAPE_baseline_%": 2.7857,
+        "points": 12308
+      },
+      "november_2022": {
+        "MAPE_model_%": 1.8383,
+        "MAPE_baseline_%": 2.8995,
+        "points": 360
+      },
+      "december_2022": {
+        "MAPE_model_%": 1.4861,
+        "MAPE_baseline_%": 1.998,
+        "points": 372
+      },
+      "val_november": {
+        "MAPE_model_%": 1.51,
+        "MAPE_baseline_%": 2.315,
+        "points": 360
+      },
+      "test_december": {
+        "MAPE_model_%": 1.5812,
+        "MAPE_baseline_%": 2.013,
+        "points": 372
+      }
+    },
+    "КС-16/P_in": {
+      "train": {
+        "MAPE_model_%": 1.7541,
+        "MAPE_baseline_%": 2.7379,
+        "points": 12312
+      },
+      "november_2022": {
+        "MAPE_model_%": 1.6118,
+        "MAPE_baseline_%": 2.8682,
+        "points": 360
+      },
+      "december_2022": {
+        "MAPE_model_%": 1.4947,
+        "MAPE_baseline_%": 2.1006,
+        "points": 372
+      },
+      "val_november": {
+        "MAPE_model_%": 1.4768,
+        "MAPE_baseline_%": 2.3413,
+        "points": 360
+      },
+      "test_december": {
+        "MAPE_model_%": 1.8501,
+        "MAPE_baseline_%": 2.4439,
+        "points": 372
+      }
+    },
+    "КС-16/P_out": {
+      "train": {
+        "MAPE_model_%": 1.5734,
+        "MAPE_baseline_%": 2.51,
+        "points": 12312
+      },
+      "november_2022": {
+        "MAPE_model_%": 1.6115,
+        "MAPE_baseline_%": 2.8682,
+        "points": 360
+      },
+      "december_2022": {
+        "MAPE_model_%": 1.5225,
+        "MAPE_baseline_%": 2.1006,
+        "points": 372
+      },
+      "val_november": {
+        "MAPE_model_%": 1.4736,
+        "MAPE_baseline_%": 2.3413,
+        "points": 360
+      },
+      "test_december": {
+        "MAPE_model_%": 2.0024,
+        "MAPE_baseline_%": 2.4262,
+        "points": 372
+      }
+    },
+    "КС-17/P_in": {
+      "train": {
+        "MAPE_model_%": 1.5056,
+        "MAPE_baseline_%": 2.3028,
+        "points": 12310
+      },
+      "november_2022": {
+        "MAPE_model_%": 1.7474,
+        "MAPE_baseline_%": 2.8322,
+        "points": 360
+      },
+      "december_2022": {
+        "MAPE_model_%": 1.3458,
+        "MAPE_baseline_%": 2.0905,
+        "points": 372
+      },
+      "val_november": {
+        "MAPE_model_%": 1.5422,
+        "MAPE_baseline_%": 2.1998,
+        "points": 360
+      },
+      "test_december": {
+        "MAPE_model_%": 1.6584,
+        "MAPE_baseline_%": 2.1993,
+        "points": 371
+      }
+    },
+    "КС-17/P_out": {
+      "train": {
+        "MAPE_model_%": 1.4112,
+        "MAPE_baseline_%": 2.2373,
+        "points": 12311
+      },
+      "november_2022": {
+        "MAPE_model_%": 1.7019,
+        "MAPE_baseline_%": 2.8322,
+        "points": 360
+      },
+      "december_2022": {
+        "MAPE_model_%": 1.3707,
+        "MAPE_baseline_%": 2.0949,
+        "points": 372
+      },
+      "val_november": {
+        "MAPE_model_%": 1.5102,
+        "MAPE_baseline_%": 2.1757,
+        "points": 360
+      },
+      "test_december": {
+        "MAPE_model_%": 1.7064,
+        "MAPE_baseline_%": 2.1993,
+        "points": 371
+      }
+    },
+    "КС-19/P_in": {
+      "train": {
+        "MAPE_model_%": 1.2004,
+        "MAPE_baseline_%": 1.5724,
+        "points": 12304
+      },
+      "november_2022": {
+        "MAPE_model_%": 2.5403,
+        "MAPE_baseline_%": 3.4268,
+        "points": 360
+      },
+      "december_2022": {
+        "MAPE_model_%": 1.9729,
+        "MAPE_baseline_%": 2.8126,
+        "points": 372
+      },
+      "val_november": {
+        "MAPE_model_%": 1.1578,
+        "MAPE_baseline_%": 1.7146,
+        "points": 360
+      },
+      "test_december": {
+        "MAPE_model_%": 1.4946,
+        "MAPE_baseline_%": 2.4104,
+        "points": 372
+      }
+    },
+    "КС-19/P_out": {
+      "train": {
+        "MAPE_model_%": 1.1926,
+        "MAPE_baseline_%": 1.6389,
+        "points": 12306
+      },
+      "november_2022": {
+        "MAPE_model_%": 1.9701,
+        "MAPE_baseline_%": 3.4872,
+        "points": 360
+      },
+      "december_2022": {
+        "MAPE_model_%": 1.2725,
+        "MAPE_baseline_%": 1.2343,
+        "points": 372
+      },
+      "val_november": {
+        "MAPE_model_%": 1.3577,
+        "MAPE_baseline_%": 1.9381,
+        "points": 360
+      },
+      "test_december": {
+        "MAPE_model_%": 1.5698,
+        "MAPE_baseline_%": 2.0712,
+        "points": 372
+      }
+    }
+  }
+}

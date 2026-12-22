@@ -1,0 +1,35 @@
+{
+  "test_groups": 99,
+  "group_overlap_between_splits": [],
+  "results": {
+    "selected": {
+      "method": "rrf",
+      "queries": 99,
+      "successful_answers": 91,
+      "hit@1": 0.7373737373737373,
+      "hit@5": 0.9191919191919192,
+      "mean_ms": 434.3879960303037
+    },
+    "rapidfuzz": {
+      "method": "rapidfuzz",
+      "queries": 99,
+      "successful_answers": 17,
+      "hit@1": 0.16161616161616163,
+      "hit@5": 0.1717171717171717,
+      "mean_ms": 11.531926343418444
+    }
+  },
+  "criteria": {
+    "hit@5 >= 0.80": true,
+    "hit@5 >= rapidfuzz": true,
+    "test groups >= 80": true,
+    "no group overlap": true
+  },
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "cpu_count": 2,
+    "image_version": "dev",
+    "app_version": "1.0.0",
+    "python": "3.12.15"
+  }
+}
