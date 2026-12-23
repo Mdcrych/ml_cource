@@ -13,6 +13,11 @@ const SERIES = [
   { key: 'P_out', title: 'Давление на выходе', color: '#9a4a12' },
 ]
 const GREY = '#7d8783'
+const SPLIT_NOTE = {
+  train: 'Эти сутки входили в обучение модели, поэтому ошибка за них не является независимой проверкой.',
+  valid: 'Ноябрь 2023 года использовался для выбора настроек модели, в обучение он не входил.',
+  test: 'Декабрь 2023 года в обучении и выборе настроек не участвовал, это независимая проверка.',
+}
 
 function mape(rows, key, factKey) {
   const pts = rows.filter((r) => r[factKey] > 0 && r[key] != null)
@@ -159,9 +164,9 @@ function Forecast() {
   const showFact = hasFact && show.includes('fact')
   const showBaseline = show.includes('baseline')
   const stationQuality = data && quality?.available ? quality.stations[data.station] : null
-  // training dates (up to and including train_end_date) are not available for the forecast
+  // every day with a full seven-day history is available; training days are marked in the result
   const outOfRange = (d) =>
-    !range || d.isBefore(dayjs(range.train_end_date).add(1, 'day'), 'day') || d.isAfter(dayjs(range.max_date), 'day')
+    !range || d.isBefore(dayjs(range.min_date), 'day') || d.isAfter(dayjs(range.max_date), 'day')
 
   return (
     <div className="stack">
@@ -171,7 +176,9 @@ function Forecast() {
           <Segmented value={station} onChange={changeStation} options={stations.map((s) => s.station)} />
         </div>
         <div className="field">
-          <label htmlFor="day">Сутки прогноза</label>
+          <label htmlFor="day">
+            Сутки прогноза{range && `, ${dayjs(range.min_date).format('DD.MM.YYYY')}–${dayjs(range.max_date).format('DD.MM.YYYY')}`}
+          </label>
           <div className="day-nav">
             <Button aria-label="Предыдущие сутки" onClick={() => changeDate(date.add(-1, 'day'))} disabled={outOfRange(date.add(-1, 'day'))}>←</Button>
             <DatePicker id="day" value={date} onChange={changeDate} format="DD.MM.YYYY" allowClear={false} disabledDate={outOfRange} style={{ width: 150 }} />
@@ -201,14 +208,14 @@ function Forecast() {
         <>
           <p className="muted">
             {data.station}, прогноз на {human(data.target_date)}. Рассчитан по измерениям до {data.issued_at.slice(11, 16)}{' '}
-            {human(data.issued_at)} включительно.
+            {human(data.issued_at)} включительно. {SPLIT_NOTE[data.split]}
           </p>
           <div className="figures">
             <Figure label="Среднее на входе" value={average(rows, 'P_in')} />
             <Figure label="Среднее на выходе" value={average(rows, 'P_out')} />
             <Figure label="Ошибка модели за эти сутки" value={pairMean(mape(rows, 'P_in', 'fact_P_in'), mape(rows, 'P_out', 'fact_P_out'))} suffix=" %" />
             <Figure label="Ошибка способа «как вчера»" value={pairMean(mape(rows, 'baseline_P_in', 'fact_P_in'), mape(rows, 'baseline_P_out', 'fact_P_out'))} suffix=" %" />
-            <Figure label="Ошибка модели за декабрь" value={stationQuality?.mean} suffix=" %" />
+            <Figure label="Ошибка модели за декабрь 2023" value={stationQuality?.mean} suffix=" %" />
           </div>
 
           <div className="forecast-grid">

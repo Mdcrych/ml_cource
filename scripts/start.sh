@@ -81,7 +81,9 @@ case "$service" in
   ocr)
     for dir in lines-ann2 rot-model region-yolo fields-yolo; do load ocr-tools "models/ocr/$dir" "/weights/$dir"; done ;;
   forecast)
-    load forecast-api models/forecast /artifacts/models ;;
+    load forecast-api models/forecast /artifacts/models
+    # error for December 2023 shown on the page; takes a few seconds, trains nothing
+    docker compose run --rm --no-deps -T forecast-api evaluate --force >/dev/null ;;
 esac
 echo "Модели загружены"
 
