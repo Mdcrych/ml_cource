@@ -98,3 +98,15 @@ def test_loader_marks_invalid_pressure_and_builds_grid(tmp_path):
     assert sd.audit["duplicate_rows"] == 2 and sd.audit["nonpositive_P_in"] == 1
     assert np.isnan(sd.raw[2, 0]) and np.isnan(sd.raw[3, 0])  # invalid values are not restored
     assert sd.raw[1, 0] == 38.9
+
+
+def test_day_split_borders():
+    borders = {"2021-01-09": "train", "2023-10-31": "train", "2023-11-01": "valid", "2023-11-30": "valid", "2023-12-01": "test"}
+    assert {d: config.day_split(pd.Timestamp(d)) for d in borders} == borders
+
+
+def test_every_day_with_full_history_is_available():
+    sd = synthetic(days=20)
+    for day in pd.date_range(sd.earliest_day(), sd.last_day):
+        x, _ = day_features(sd, day)
+        assert np.isfinite(x).all()

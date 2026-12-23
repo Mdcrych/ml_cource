@@ -178,6 +178,7 @@ def forecast_day(sd: StationData, models: dict, day: pd.Timestamp) -> dict:
         "station": sd.station,
         "target_date": str(day.date()),
         "issued_at": issued.isoformat(),
+        "split": config.day_split(day),
         "rows": rows,
         # shown for historical comparison only; never an input of the model
         "actuals": [

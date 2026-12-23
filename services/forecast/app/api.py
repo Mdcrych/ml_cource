@@ -102,7 +102,7 @@ def create_app(data_dir: Path | None = None, out_dir: Path | None = None) -> Fas
                 "station": name,
                 "min_date": str(sd.earliest_day().date()),
                 "max_date": str(sd.last_day.date()),
-                # dates up to this one (inclusive) were seen by training — they are not chosen in the calendar
+                # dates up to this one (inclusive) were seen by training: the page marks their error as not independent
                 "train_end_date": str(config.TRAIN_LAST_DAY.date()),
             }
             for name, sd in sorted(state["stations"].items())

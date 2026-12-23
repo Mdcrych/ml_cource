@@ -21,6 +21,13 @@ MIN_COVERAGE = 0.95
 EXPECTED_POINTS_DECEMBER = 31 * STEPS_PER_DAY  # 372
 
 
+def day_split(day: pd.Timestamp) -> str:
+    """Which part of the experiment a target day belongs to: train, valid or test."""
+    if day <= TRAIN_LAST_DAY:
+        return "train"
+    return "valid" if day <= VALID_DAYS[1] else "test"
+
+
 def data_dir() -> Path:
     """Read-only volume with the station CSV files."""
     return Path(os.getenv("DATA_DIR", "/data"))
