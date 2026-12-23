@@ -394,7 +394,7 @@ def _lexical_fallback(artifacts: Path, tfidf: TfidfEngine, cfg: dict, catalog: l
     log.warning("Neural search is unavailable (%s) — fallback to the lexical method", reason)
     if (artifacts / "rerank_model.joblib").exists():
         try:
-            engine = RerankEngine(joblib.load(artifacts / "rerank_model.joblib"), ids)
+            engine = RerankEngine(joblib.load(artifacts / "rerank_model.joblib"), [entry["id"] for entry in catalog])
             return Searcher(catalog, "tfidf_rerank", engine, cfg.get("min_score", config.MIN_SCORE))
         except Exception as error:  # noqa: BLE001
             log.warning("rerank_model.joblib is damaged: %s", error)

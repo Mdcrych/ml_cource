@@ -1,0 +1,99 @@
+{
+  "readable": {
+    "A": {
+      "photos": 126,
+      "pair_ok": 115,
+      "pair": 0.9127,
+      "heat": 0.9524,
+      "sheet": 0.9524,
+      "CER_full_chain": 0.0243,
+      "CER_edits": 49,
+      "CER_chars": 2016
+    },
+    "B": {
+      "photos": 91,
+      "pair_ok": 80,
+      "pair": 0.8791,
+      "heat": 0.9121,
+      "sheet": 0.9231,
+      "CER_full_chain": 0.0679,
+      "CER_edits": 48,
+      "CER_chars": 707
+    },
+    "C": {
+      "photos": 41,
+      "pair_ok": 39,
+      "pair": 0.9512,
+      "heat": 0.9512,
+      "sheet": 0.9756,
+      "CER_full_chain": 0.0289,
+      "CER_edits": 9,
+      "CER_chars": 311
+    },
+    "total": {
+      "photos": 258,
+      "pair_ok": 234,
+      "pair": 0.907,
+      "heat": 0.938,
+      "sheet": 0.9457,
+      "CER_full_chain": 0.0349,
+      "CER_edits": 106,
+      "CER_chars": 3034
+    }
+  },
+  "all": {
+    "A": {
+      "photos": 181,
+      "pair_ok": 134,
+      "pair": 0.7403,
+      "heat": 0.8398,
+      "sheet": 0.8232,
+      "CER_full_chain": 0.0863,
+      "CER_edits": 250,
+      "CER_chars": 2896
+    },
+    "B": {
+      "photos": 128,
+      "pair_ok": 89,
+      "pair": 0.6953,
+      "heat": 0.7422,
+      "sheet": 0.8359,
+      "CER_full_chain": 0.1835,
+      "CER_edits": 182,
+      "CER_chars": 992
+    },
+    "C": {
+      "photos": 52,
+      "pair_ok": 43,
+      "pair": 0.8269,
+      "heat": 0.8462,
+      "sheet": 0.9231,
+      "CER_full_chain": 0.1089,
+      "CER_edits": 43,
+      "CER_chars": 395
+    },
+    "total": {
+      "photos": 361,
+      "pair_ok": 266,
+      "pair": 0.7368,
+      "heat": 0.8061,
+      "sheet": 0.8421,
+      "CER_full_chain": 0.1109,
+      "CER_edits": 475,
+      "CER_chars": 4283
+    }
+  },
+  "seconds": {
+    "mean": 6.63,
+    "p95": 10.44,
+    "max": 18.63
+  },
+  "opencv": "4.10.0",
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "cpu_count": 2,
+    "image_version": "dev",
+    "app_version": "1.0.0",
+    "python": "3.12.15"
+  }
+}

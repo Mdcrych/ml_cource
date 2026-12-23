@@ -218,3 +218,21 @@ def test_grade_mismatch_penalty_puts_same_grade_first():
     result = Searcher(catalog, "rrf", rrf, 0.0).search(query)
     assert result["candidates"][0]["id"] == "C00001"  # К48 выше К52
     assert result == Searcher(catalog, "rrf", rrf, 0.0).search(query)
+
+
+def test_without_weights_the_reranker_is_used_and_does_not_fail(tmp_path):
+    """Regression: the fallback referred to an undefined name and silently degraded to plain TF-IDF."""
+    import joblib
+
+    from app.engine import _lexical_fallback
+
+    joblib.dump(FixedOrderReranker(), tmp_path / "rerank_model.joblib")
+    base = make_searcher()
+    searcher = _lexical_fallback(tmp_path, base.engine, {"min_score": 0.0}, base.catalog, "нет весов")
+    assert searcher.method == "tfidf_rerank"
+    assert searcher.search("труба 219х8 К52")["candidates"][0]["id"] == "C00002"
+
+
+class FixedOrderReranker:
+    def rank(self, query, k):
+        return [(2, 1.0, 0.9), (0, 0.5, 0.8)][:k]

@@ -5,3 +5,5 @@ models/ocr/region-yolo/best.pt filter=lfs diff=lfs merge=lfs -text
 models/ocr/fields-yolo/best.pt filter=lfs diff=lfs merge=lfs -text
 models/search/bi-encoder/model.safetensors filter=lfs diff=lfs merge=lfs -text
 models/search/cross-encoder/model.safetensors filter=lfs diff=lfs merge=lfs -text
+*.sh text eol=lf
+nginx.conf.template text eol=lf

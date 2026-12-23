@@ -1,0 +1,15 @@
+{
+  "requests": 100,
+  "p50_s": 0.04944445999990421,
+  "p95_s": 0.0642077170000448,
+  "max_s": 0.08289839899998697,
+  "p95_under_2s": true,
+  "query_set": "test representatives (cycled)",
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "cpu_count": 2,
+    "image_version": "dev",
+    "app_version": "1.0.0",
+    "python": "3.12.15"
+  }
+}

@@ -153,6 +153,18 @@ def test_edit_resets_confirmation_and_keeps_auto_answer(client):
     assert "2023-V30595" in text and "2023-V30596" in text  # auto and corrected values side by side
 
 
+def test_export_puts_every_value_under_its_own_title(client):
+    import csv as csv_module
+
+    c, _ = client
+    image = png()
+    rid = c.post("/v1/recognize", files={"file": ("a.png", image)}, data={"mode": "baseline", "angle": "90"}).json()["record_id"]
+    text = c.get("/v1/export.csv", params={"record_id": rid}).content.decode("utf-8-sig")
+    row = next(csv_module.DictReader(text.splitlines(), delimiter=";"))
+    assert row["Режим"] == "baseline" and row["Угол"] == "90.0" and row["Область (crop)"] == ""
+    assert row["Создано (UTC)"].startswith("20") and row["Обновлено (UTC)"].startswith("20")
+
+
 # ------------------------------------------------------------------ dataset protocol
 def test_sample_keeps_groups_apart_and_hash_dedupes(tmp_path, monkeypatch):
     data, out = tmp_path / "data", tmp_path / "out"

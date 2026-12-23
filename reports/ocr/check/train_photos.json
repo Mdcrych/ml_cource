@@ -1,0 +1,58 @@
+{
+  "readable": {},
+  "all": {
+    "A": {
+      "photos": 58,
+      "pair_ok": 48,
+      "pair": 0.8276,
+      "heat": 0.8966,
+      "sheet": 0.8793,
+      "CER_full_chain": 0.0496,
+      "CER_edits": 46,
+      "CER_chars": 928
+    },
+    "B": {
+      "photos": 41,
+      "pair_ok": 34,
+      "pair": 0.8293,
+      "heat": 0.8293,
+      "sheet": 0.9024,
+      "CER_full_chain": 0.1624,
+      "CER_edits": 51,
+      "CER_chars": 314
+    },
+    "C": {
+      "photos": 21,
+      "pair_ok": 15,
+      "pair": 0.7143,
+      "heat": 0.8095,
+      "sheet": 0.7619,
+      "CER_full_chain": 0.1824,
+      "CER_edits": 29,
+      "CER_chars": 159
+    },
+    "total": {
+      "photos": 120,
+      "pair_ok": 97,
+      "pair": 0.8083,
+      "heat": 0.8583,
+      "sheet": 0.8667,
+      "CER_full_chain": 0.0899,
+      "CER_edits": 126,
+      "CER_chars": 1401
+    }
+  },
+  "seconds": {
+    "mean": 5.88,
+    "p95": 7.01,
+    "max": 7.61
+  },
+  "opencv": "4.10.0",
+  "environment": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "cpu_count": 2,
+    "image_version": "dev",
+    "app_version": "1.0.0",
+    "python": "3.12.15"
+  }
+}

@@ -60,7 +60,7 @@ function Board({ src, size, proposals, boxes, role, onPick, onDraw }) {
   return (
     <div
       ref={ref}
-      style={{ position: 'relative', width: '100%', aspectRatio: `${size[0]} / ${size[1]}`, touchAction: 'none', userSelect: 'none', cursor: 'crosshair', background: '#222' }}
+      style={{ position: 'relative', width: '100%', aspectRatio: `${size[0]} / ${size[1]}`, touchAction: 'none', userSelect: 'none', cursor: 'crosshair', background: '#17211f' }}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -304,9 +304,9 @@ export default function AnnotateTab() {
   const counts = list.counts
 
   return (
-    <Flex gap={14} align="start" wrap>
+    <div className="annot">
       {/* queue */}
-      <div style={{ width: 300, flex: '0 0 300px', display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <div className="stack" style={{ gap: 10 }}>
         <Flex gap={6} wrap>
           <Select size="small" style={{ width: 150 }} value={filters.queue} onChange={(v) => setFilters({ ...filters, queue: v })}
             options={[{ value: 'hard', label: 'совсем не прочитаны' }, { value: 'suspicious', label: 'любая ошибка модели' }, { value: '', label: 'все фото' }]} />
@@ -324,22 +324,18 @@ export default function AnnotateTab() {
             модель проверила {counts.checked} из {counts.all}: верно читает {counts.read_ok}, ошибается {counts.suspicious}. Размечено {counts.done}, нечитаемых {counts.unreadable}, пропущено {counts.skipped}, с неверным поворотом {counts.rotation}
           </Typography.Text>
         )}
-        <div style={{ maxHeight: 640, overflowY: 'auto', border: '1px solid #ddd', borderRadius: 4, background: '#fff' }}>
+        <div className="annot-queue">
           {list.items.map((i) => (
-            <div
-              key={i.file}
-              onClick={() => open(i.file)}
-              style={{ padding: '5px 8px', cursor: 'pointer', background: i.file === file ? '#e6f0fa' : undefined, borderBottom: '1px solid #f0f0f0', fontFamily: 'monospace', fontSize: 13 }}
-            >
+            <button type="button" key={i.file} onClick={() => open(i.file)} className={`annot-item ${i.file === file ? 'active' : ''}`}>
               <Tag style={{ marginRight: 6 }}>{i.format}</Tag>
               <span>{i.heat.replace(/^2023-/, '')}</span> · <span>{i.sheet}</span>
               {i.pred_heat !== undefined && (
-                <div style={{ color: '#888', fontSize: 12 }}>модель: {i.pred_heat.replace(/^2023-/, '') || '—'} · {i.pred_sheet || '—'}</div>
+                <div style={{ color: '#5b6561', fontSize: 13 }}>модель: {i.pred_heat.replace(/^2023-/, '') || '—'} · {i.pred_sheet || '—'}</div>
               )}{' '}
-              <Tag color={STATUS[i.status].color} style={{ marginLeft: 4, fontSize: 11 }}>{STATUS[i.status].label}</Tag>
-            </div>
+              <Tag color={STATUS[i.status].color} style={{ marginLeft: 4, fontSize: 12 }}>{STATUS[i.status].label}</Tag>
+            </button>
           ))}
-          {list.items.length === 0 && <div style={{ padding: 12, color: '#777' }}>В этой выборке пусто</div>}
+          {list.items.length === 0 && <div style={{ padding: 12, color: '#5b6561' }}>В этой выборке пусто</div>}
           {list.items.length < list.total && (
             <Button type="link" block onClick={more}>Ещё ({list.total - list.items.length})</Button>
           )}
@@ -348,15 +344,15 @@ export default function AnnotateTab() {
       </div>
 
       {/* workspace */}
-      <div style={{ flex: '1 1 560px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <div className="panel stack" style={{ gap: 12 }}>
         {error && <Alert type="error" showIcon message={error} closable onClose={() => setError('')} />}
         {!item && <Alert type="info" showIcon message="Выберите фото слева. Блок текста откроется с готовыми предложениями." />}
         {item && (
           <>
             <Flex gap={10} wrap align="center">
               <Tag color={STATUS[item.status].color}>{STATUS[item.status].label}</Tag>
-              <Typography.Text strong style={{ fontFamily: 'monospace', fontSize: 17 }}>{item.heat}</Typography.Text>
-              <Typography.Text strong style={{ fontFamily: 'monospace', fontSize: 17 }}>лист {item.sheet}</Typography.Text>
+              <Typography.Text strong style={{ fontFamily: 'var(--mono)', fontSize: 17 }}>{item.heat}</Typography.Text>
+              <Typography.Text strong style={{ fontFamily: 'var(--mono)', fontSize: 17 }}>лист {item.sheet}</Typography.Text>
               <Tag>формат {item.format}</Tag>
               <Tag>{item.split === 'test' ? 'тест' : 'обучение'}</Tag>
               <Typography.Text type="secondary" style={{ fontSize: 13 }}>эталон из имени файла</Typography.Text>
@@ -425,6 +421,6 @@ export default function AnnotateTab() {
           </>
         )}
       </div>
-    </Flex>
+    </div>
   )
 }
