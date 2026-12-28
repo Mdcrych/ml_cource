@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-28",
+  "image": "ml-course/forecast-api:1.0.0",
+  "command": "python -m app train",
+  "cpu": "AMD Ryzen 7 5700X 8-Core Processor",
+  "cores": 8,
+  "threads": 16,
+  "ram_gb": 16,
+  "docker_memory_bytes": 8283836416,
+  "gpu_used": false,
+  "train_seconds": [
+    24.1,
+    23.7,
+    23.7
+  ],
+  "median_s": 23.7,
+  "december_mean_MAPE_model_%": 1.7441,
+  "december_mean_MAPE_baseline_%": 2.3133,
+  "benchmark_p95_s": 0.003357851000004075
+}

@@ -1,0 +1,263 @@
+{
+  "december_daily": {
+    "station_days": 124,
+    "days_within_5_model": 117,
+    "days_within_5_baseline": 112,
+    "days_model_better": 90,
+    "median": {
+      "model": 1.17,
+      "baseline": 1.796
+    },
+    "max": {
+      "model": 7.266,
+      "baseline": 10.142
+    },
+    "above_5": [
+      {
+        "station": "КС-15",
+        "day": "2023-12-05",
+        "model": 5.33,
+        "baseline": 4.78
+      },
+      {
+        "station": "КС-15",
+        "day": "2023-12-07",
+        "model": 7.27,
+        "baseline": 7.55
+      },
+      {
+        "station": "КС-16",
+        "day": "2023-12-08",
+        "model": 6.58,
+        "baseline": 5.46
+      },
+      {
+        "station": "КС-16",
+        "day": "2023-12-16",
+        "model": 6.23,
+        "baseline": 7.16
+      },
+      {
+        "station": "КС-16",
+        "day": "2023-12-18",
+        "model": 5.04,
+        "baseline": 10.14
+      },
+      {
+        "station": "КС-17",
+        "day": "2023-12-16",
+        "model": 7.26,
+        "baseline": 7.72
+      },
+      {
+        "station": "КС-19",
+        "day": "2023-12-16",
+        "model": 5.22,
+        "baseline": 9.93
+      }
+    ],
+    "by_day": [
+      {
+        "day": "2023-12-01",
+        "model": 1.2153,
+        "baseline": 2.9838
+      },
+      {
+        "day": "2023-12-02",
+        "model": 0.9953,
+        "baseline": 1.4376
+      },
+      {
+        "day": "2023-12-03",
+        "model": 0.5355,
+        "baseline": 1.503
+      },
+      {
+        "day": "2023-12-04",
+        "model": 1.106,
+        "baseline": 0.9412
+      },
+      {
+        "day": "2023-12-05",
+        "model": 3.7993,
+        "baseline": 3.4831
+      },
+      {
+        "day": "2023-12-06",
+        "model": 1.1308,
+        "baseline": 1.4409
+      },
+      {
+        "day": "2023-12-07",
+        "model": 4.7937,
+        "baseline": 4.2785
+      },
+      {
+        "day": "2023-12-08",
+        "model": 3.1021,
+        "baseline": 3.5122
+      },
+      {
+        "day": "2023-12-09",
+        "model": 2.8092,
+        "baseline": 3.3268
+      },
+      {
+        "day": "2023-12-10",
+        "model": 1.6858,
+        "baseline": 1.8651
+      },
+      {
+        "day": "2023-12-11",
+        "model": 0.9604,
+        "baseline": 1.6361
+      },
+      {
+        "day": "2023-12-12",
+        "model": 0.8273,
+        "baseline": 1.2718
+      },
+      {
+        "day": "2023-12-13",
+        "model": 1.3398,
+        "baseline": 1.2391
+      },
+      {
+        "day": "2023-12-14",
+        "model": 0.7951,
+        "baseline": 0.9232
+      },
+      {
+        "day": "2023-12-15",
+        "model": 0.9295,
+        "baseline": 1.7473
+      },
+      {
+        "day": "2023-12-16",
+        "model": 5.1918,
+        "baseline": 6.8671
+      },
+      {
+        "day": "2023-12-17",
+        "model": 2.8131,
+        "baseline": 2.5006
+      },
+      {
+        "day": "2023-12-18",
+        "model": 3.9347,
+        "baseline": 7.5188
+      },
+      {
+        "day": "2023-12-19",
+        "model": 1.951,
+        "baseline": 2.8238
+      },
+      {
+        "day": "2023-12-20",
+        "model": 1.4384,
+        "baseline": 2.5878
+      },
+      {
+        "day": "2023-12-21",
+        "model": 2.8589,
+        "baseline": 4.9312
+      },
+      {
+        "day": "2023-12-22",
+        "model": 1.2499,
+        "baseline": 1.4209
+      },
+      {
+        "day": "2023-12-23",
+        "model": 1.21,
+        "baseline": 1.4195
+      },
+      {
+        "day": "2023-12-24",
+        "model": 0.9128,
+        "baseline": 1.7656
+      },
+      {
+        "day": "2023-12-25",
+        "model": 0.8604,
+        "baseline": 0.8923
+      },
+      {
+        "day": "2023-12-26",
+        "model": 0.7408,
+        "baseline": 1.7356
+      },
+      {
+        "day": "2023-12-27",
+        "model": 1.0131,
+        "baseline": 1.4263
+      },
+      {
+        "day": "2023-12-28",
+        "model": 0.9549,
+        "baseline": 0.9376
+      },
+      {
+        "day": "2023-12-29",
+        "model": 0.5512,
+        "baseline": 0.7257
+      },
+      {
+        "day": "2023-12-30",
+        "model": 1.1577,
+        "baseline": 0.5775
+      },
+      {
+        "day": "2023-12-31",
+        "model": 1.1772,
+        "baseline": 1.9599
+      }
+    ]
+  },
+  "november_extra_columns": {
+    "columns": [
+      "T_in",
+      "T_out",
+      "Tnv",
+      "E"
+    ],
+    "series": {
+      "КС-15/P_in": {
+        "pressure_only": 1.4938,
+        "with_extra": 1.4632
+      },
+      "КС-15/P_out": {
+        "pressure_only": 1.51,
+        "with_extra": 1.5157
+      },
+      "КС-16/P_in": {
+        "pressure_only": 1.4768,
+        "with_extra": 1.388
+      },
+      "КС-16/P_out": {
+        "pressure_only": 1.4736,
+        "with_extra": 1.4787
+      },
+      "КС-17/P_in": {
+        "pressure_only": 1.5422,
+        "with_extra": 1.5182
+      },
+      "КС-17/P_out": {
+        "pressure_only": 1.5102,
+        "with_extra": 1.4871
+      },
+      "КС-19/P_in": {
+        "pressure_only": 1.1578,
+        "with_extra": 1.1211
+      },
+      "КС-19/P_out": {
+        "pressure_only": 1.3577,
+        "with_extra": 1.5392
+      }
+    },
+    "mean": {
+      "pressure_only": 1.4403,
+      "with_extra": 1.4389
+    }
+  }
+}
